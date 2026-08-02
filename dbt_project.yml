@@ -41,7 +41,9 @@ models:
     +database: 'stmsn'
     staging:
       +materialized: view
+      +schema: 'staging'
     intermediate:
+      +schema: 'intermediate'
       +materialized: view
     silver:
       +schema: 'silver'

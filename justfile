@@ -11,6 +11,11 @@ default:
 prod *args="":
     uv run python scripts/entrypoint.py {{args}}
 
+# one-off SQL against the prod catalog (pull → execute → push); for maintenance dbt
+# can't express, e.g. `just sql "drop table stmsn.gold.orphan" --cleanup`
+sql query *flags="":
+    uv run python scripts/run_sql.py "{{query}}" {{flags}}
+
 # build and push stmsn-runner image to Artifact Registry (SHA tag + latest)
 publish-image:
     #!/usr/bin/env bash
