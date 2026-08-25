@@ -1,0 +1,34 @@
+
+version: 2
+
+models:
+  - name: int_surfaces_pedestrian
+    description: "Impervious surfaces that primarily serve people on foot: Sidewalks and Playground."
+    columns:
+      - name: impervious_surface_id
+        data_type: BIGINT
+        description: '{{ doc("impervious_surface_id") }}'
+      - name: impervious_surface_year
+        data_type: BIGINT
+        description: '{{ doc("impervious_surface_year") }}'
+      - name: geom
+        data_type: GEOMETRY
+        description: '{{ doc("geom") }}'
+      - name: surface_type
+        data_type: VARCHAR
+        description: '{{ doc("surface_type") }}'
+      - name: impervious_surface_area
+        data_type: DOUBLE
+        description: '{{ doc("impervious_surface_area") }}'
+      - name: surface_category
+        data_type: VARCHAR
+        description: '{{ doc("surface_category") }}'
+      - name: is_people_surface
+        data_type: INTEGER
+        description: '{{ doc("is_people_surface") }}'
+      - name: is_vehicle_surface
+        data_type: INTEGER
+        description: '{{ doc("is_vehicle_surface") }}'
+      - name: is_pervious
+        data_type: INTEGER
+        description: '{{ doc("is_pervious") }}'

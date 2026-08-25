@@ -17,9 +17,18 @@ models:
       - name: surface_type
         data_type: VARCHAR
         description: '{{ doc("surface_type") }}'
+      - name: impervious_surface_area
+        data_type: DOUBLE
+        description: '{{ doc("impervious_surface_area") }}'
+      - name: surface_category
+        data_type: VARCHAR
+        description: '{{ doc("surface_category") }}'
       - name: is_people_surface
         data_type: INTEGER
         description: '{{ doc("is_people_surface") }}'
       - name: is_vehicle_surface
         data_type: INTEGER
         description: '{{ doc("is_vehicle_surface") }}'
+      - name: is_pervious
+        data_type: INTEGER
+        description: '{{ doc("is_pervious") }}'
