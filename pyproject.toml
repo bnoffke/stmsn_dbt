@@ -9,6 +9,7 @@ dependencies = [
     "ruamel-yaml>=0.18.17",
     "google-cloud-storage>=2.18",
     "stmsn-catalog",
+    "stmsn-ingest",
 ]
 
 [dependency-groups]
@@ -18,3 +19,4 @@ dev = [
 
 [tool.uv.sources]
 stmsn-catalog = { git = "https://github.com/bnoffke/stmsn-catalog" }
+stmsn-ingest = { git = "https://github.com/bnoffke/stmsn-ingest" }

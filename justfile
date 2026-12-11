@@ -34,3 +34,15 @@ bootstrap-dev:
 # dbt against the local dev catalog (bronze still reads from GCS via .env creds)
 dev *args="":
     uv run dbt build --target dev --profiles-dir profiles {{args}}
+
+# ingest a tag's sources from the dbt sources, then dbt build the same tag
+ingest-build tag *args="":
+    uv run python scripts/entrypoint.py {{tag}} --with-ingest {{args}}
+
+# ingestion only, no dbt build (config read from models/**/*.yml sources)
+ingest *args="":
+    uv run stmsn-ingest run --dbt-project . --dbt-profiles-dir profiles {{args}}
+
+# check the sources' ingest metadata and paths — no GCS, no catalog
+validate-ingest:
+    uv run stmsn-ingest validate-dbt --dbt-project . --dbt-profiles-dir profiles
