@@ -420,15 +420,3 @@ models:
       - name: parcel_year
         data_type: bigint
         description: '{{ doc("parcel_year") }}'
-
-      - name: previous_land
-        data_type: bigint
-        description: '{{ doc("previous_land") }}'
-
-      - name: previous_impr
-        data_type: bigint
-        description: '{{ doc("previous_impr") }}'
-
-      - name: previous_total
-        data_type: bigint
-        description: '{{ doc("previous_total") }}'

@@ -19,3 +19,5 @@ select
     coalesce(nullif(trim(coalesce(total_current__net_tax, net_tax)), ''), '0')::numeric(18,2) as net_tax,
     coalesce(nullif(trim(coalesce(total_current_tax, gross_tax)), ''), '0')::numeric(18,2) as gross_tax
 from {{ source('webfiles', 'madison_tax_roll') }}
+-- 2026+ sheets end with a grand-total row (tax_year = 'Total', no parcel)
+where try_cast(tax_year as int) is not null
