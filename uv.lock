@@ -1934,7 +1934,7 @@ wheels = [
 [[package]]
 name = "stmsn-catalog"
 version = "0.1.0"
-source = { git = "https://github.com/bnoffke/stmsn-catalog#b2795b0f7234982c4251ce2bf23c9b5db028b890" }
+source = { git = "https://github.com/bnoffke/stmsn-catalog#5e9b76ea472edba27347db792e66d3edee38c29a" }
 dependencies = [
     { name = "google-cloud-storage" },
 ]
@@ -1975,7 +1975,7 @@ dev = [{ name = "duckdb-cli", specifier = "~=1.5.4" }]
 [[package]]
 name = "stmsn-ingest"
 version = "0.1.0"
-source = { git = "https://github.com/bnoffke/stmsn-ingest#da4033a34bd33a6d786c6269d3a0fa79392a7bed" }
+source = { git = "https://github.com/bnoffke/stmsn-ingest#efeca00eedb9d2d7f0de4b96bdf9e0156dbfc3e9" }
 dependencies = [
     { name = "duckdb" },
     { name = "gcsfs" },
