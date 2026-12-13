@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: fact_parcels
-    description: "Parcel-level fact table joining staging parcels with the tax roll, area plan and alder district overlays, and calculated land-value and tax metrics with geometries in both local and WGS-84 CRS."
+    description: "Parcel-level fact table joining staging parcels with the tax roll, area plan and alder district overlays, and calculated land-value and tax metrics with geometries in both local and WGS-84 CRS. Also carries order-stable zoning code lists, the buildable-vacant flag and, for vacant parcels, their neighborhood context. Rows are in Hilbert (spatial) order within each year so readers filtering by location can skip row groups. Not tiled: every parcel has its site's exact shape, so maps draw `fact_sites` tiles and attach parcel data by `site_parcel_id`."
     columns:
       - name: obj_id
         data_type: bigint
@@ -358,3 +358,42 @@ models:
       - name: alder_district_name
         data_type: character varying
         description: '{{ doc("alder_district_name") }}'
+      - name: zoning_codes
+        data_type: varchar[]
+        description: '{{ doc("zoning_codes") }}'
+      - name: base_zoning_codes
+        data_type: varchar[]
+        description: '{{ doc("base_zoning_codes") }}'
+      - name: base_zoning
+        data_type: character varying
+        description: '{{ doc("base_zoning") }}'
+      - name: is_buildable_vacant
+        data_type: boolean
+        description: '{{ doc("is_buildable_vacant") }}'
+        data_tests:
+          - not_null
+      - name: vacant_context
+        data_type: character varying
+        description: '{{ doc("vacant_context") }}'
+      - name: nearby_vacant_parcels
+        data_type: bigint
+        description: '{{ doc("nearby_vacant_parcels") }}'
+      - name: nearby_built_parcels
+        data_type: bigint
+        description: '{{ doc("nearby_built_parcels") }}'
+      - name: nearby_built_median_year_built
+        data_type: double
+        description: '{{ doc("nearby_built_median_year_built") }}'
+      - name: nearby_new_built_parcels
+        data_type: bigint
+        description: '{{ doc("nearby_new_built_parcels") }}'
+    data_tests:
+      # Data quality, not a pipeline failure: new construction that the
+      # assessor hasn't reclassified yet still says 'Vacant'.
+      - dbt_utils.expression_is_true:
+          name: fact_parcels_vacant_without_improvements
+          arguments:
+            expression: "coalesce(current_improvement_value, 0) = 0"
+          config:
+            where: "property_use = 'Vacant'"
+            severity: warn

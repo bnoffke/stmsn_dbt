@@ -3,7 +3,7 @@ version: 2
 
 models:
   - name: int_parcels
-    description: "Final intermediate layer for Madison parcel data, passing through the cleaned and geometry-corrected records from int_parcels_fix_lot_size as the canonical input for downstream parcel models."
+    description: "Final intermediate layer for Madison parcel data: the cleaned and geometry-corrected records from int_parcels_fix_lot_size, plus zoning_all parsed into order-stable zoning code lists, as the canonical input for downstream parcel models."
     columns:
       - name: obj_id
         data_type: bigint
@@ -420,3 +420,15 @@ models:
       - name: lot_size
         data_type: double precision
         description: '{{ doc("lot_size") }}'
+
+      - name: zoning_codes
+        data_type: varchar[]
+        description: '{{ doc("zoning_codes") }}'
+
+      - name: base_zoning_codes
+        data_type: varchar[]
+        description: '{{ doc("base_zoning_codes") }}'
+
+      - name: base_zoning
+        data_type: character varying
+        description: '{{ doc("base_zoning") }}'

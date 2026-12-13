@@ -85,8 +85,8 @@ select
     parcel_info.parcel_year as year_number,
     {% set display_geom_expr = 'parcel_info.' ~ (display_geom_col if display_geom_col else 'geom') %}
     {{display_geom_expr}} as geom,
-    st_transform({{display_geom_expr}}, '{{ var("madison_crs") }}', 'EPSG:4326') as geom_4326,
-    ST_AsGeoJSON(ST_SimplifyPreserveTopology(st_transform({{display_geom_expr}}, '{{ var("madison_crs") }}', 'EPSG:4326'), 0.00001).ST_FlipCoordinates()) as geom_4326_geojson,
+    st_transform({{display_geom_expr}}, '{{ var("madison_crs") }}', 'EPSG:4326', always_xy := true) as geom_4326,
+    ST_AsGeoJSON(ST_SimplifyPreserveTopology(st_transform({{display_geom_expr}}, '{{ var("madison_crs") }}', 'EPSG:4326', always_xy := true), 0.00001)) as geom_4326_geojson,
     parcel_info.total_parcels,
     parcel_info.total_bedrooms,
     parcel_info.total_land_value,

@@ -15,7 +15,7 @@ with source as (
 
 mendota as (
     select st_buffer(
-        st_transform(st_flipcoordinates(st_makevalid(geometry)), 'EPSG:4326', '{{ var("madison_crs") }}'),
+        st_transform(st_makevalid(geometry), 'EPSG:4326', '{{ var("madison_crs") }}', always_xy := true),
         3.281
     ) as geom
     from {{ source('legacy','madison_lakes_and_rivers') }}
@@ -24,7 +24,7 @@ mendota as (
 
 monona as (
     select st_buffer(
-        st_transform(st_flipcoordinates(st_makevalid(geometry)), 'EPSG:4326', '{{ var("madison_crs") }}'),
+        st_transform(st_makevalid(geometry), 'EPSG:4326', '{{ var("madison_crs") }}', always_xy := true),
         3.281
     ) as geom
     from {{ source('legacy','madison_lakes_and_rivers') }}

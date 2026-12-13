@@ -11,6 +11,15 @@ default:
 prod *args="":
     uv run python scripts/entrypoint.py {{args}}
 
+# rebuild the geometry models and republish their PMTiles to gs://stmsn-meta/tiles/
+# (needs tippecanoe on PATH; the runner image has it)
+tiles:
+    uv run python scripts/entrypoint.py "fact_sites fact_streets"
+
+# build .pmtiles from post-hook exports in <dir> without uploading
+tiles-dry-run dir:
+    uv run python scripts/tiles.py {{dir}} --dry-run
+
 # one-off SQL against the prod catalog (pull → execute → push); for maintenance dbt
 # can't express, e.g. `just sql "drop table stmsn.gold.orphan" --cleanup`
 sql query *flags="":

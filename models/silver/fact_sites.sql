@@ -1,7 +1,8 @@
 {{ config(
     tags=['parcels', 'monthly'],
     unique_key='parcel_year',
-    partition_by='parcel_year'
+    partition_by='parcel_year',
+    post_hook="{{ export_tile_source('sites', ['site_parcel_id', 'parcel_year', 'property_class'], 'parcel_year') }}"
 ) }}
 
 
@@ -68,7 +69,7 @@ agg_cte as (
 )
 
 select *,
-    ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom_4326, 0.00001).ST_FlipCoordinates()) geom_4326_geojson,
+    ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom_4326, 0.00001)) geom_4326_geojson,
     net_taxes / nullif(current_total_value, 0) as tax_rate,
     net_taxes / nullif(lot_size, 0) as net_taxes_per_sqft_lot,
     total_taxes / nullif(lot_size, 0) as total_taxes_per_sqft_lot,
@@ -80,3 +81,6 @@ select *,
     total_share_city / nullif(land_share_city, 0) as land_value_alignment_index,
     land_share_city * total_net_taxes_city as land_value_shift_taxes
 from agg_cte
+-- Spatial order for row-group pruning; see fact_parcels.
+order by parcel_year,
+    st_hilbert(geom, (select st_extent(st_extent_agg(geom)) from agg_cte))

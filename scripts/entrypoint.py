@@ -1,7 +1,12 @@
 import argparse
+import json
 import subprocess
+import tempfile
+from pathlib import Path
 
 from stmsn_catalog import synced_catalog
+
+import tiles
 
 TARGET = "prod"   # fixed fact about this runner — not parameterized
 PROFILES_DIR = "profiles"
@@ -24,8 +29,11 @@ def run_ingest(select: str, dry_run: bool = False) -> None:
     ingest_main(argv)
 
 
-def run_build(select: str, full_refresh: bool = False) -> None:
+def run_build(select: str, full_refresh: bool = False, tiles_dir: Path | None = None) -> None:
     cmd = ["dbt", "build", "--target", TARGET, "--profiles-dir", PROFILES_DIR]
+    if tiles_dir:
+        # Geometry models' export_tile_source post-hooks write here when they build
+        cmd += ["--vars", json.dumps({"tiles_export_dir": str(tiles_dir)})]
     if select:
         cmd += ["--select", select]
     if full_refresh:
@@ -52,6 +60,11 @@ def main() -> None:
         action="store_true",
         help="With --with-ingest: sample to a temp dir, touching neither GCS nor the catalog",
     )
+    parser.add_argument(
+        "--no-tiles",
+        action="store_true",
+        help="Skip exporting and publishing PMTiles for geometry models that build",
+    )
     args = parser.parse_args()
 
     if args.with_ingest:
@@ -60,12 +73,17 @@ def main() -> None:
         for sel in args.select:
             run_ingest(sel, dry_run=args.ingest_dry_run)
 
-    with synced_catalog(push_on_failure=args.push_on_failure):
-        if not args.select:
-            run_build("", full_refresh=args.full_refresh)
-        else:
-            for sel in args.select:
-                run_build(sel, full_refresh=args.full_refresh)
+    with tempfile.TemporaryDirectory(prefix="stmsn-tile-exports-") as tmp:
+        tiles_dir = None if args.no_tiles else Path(tmp)
+        with synced_catalog(push_on_failure=args.push_on_failure):
+            for sel in args.select or [""]:
+                run_build(sel, full_refresh=args.full_refresh, tiles_dir=tiles_dir)
+
+        # Only after the catalog push succeeds, so published tiles always match
+        # published data. Only layers whose model built this run are exported,
+        # so the nightly tag:daily run publishes nothing.
+        if tiles_dir:
+            tiles.publish(tiles_dir)
 
 
 if __name__ == "__main__":
