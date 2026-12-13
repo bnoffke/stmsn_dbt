@@ -32,7 +32,8 @@ select parcels.*,
     land_share_city / nullif(total_share_city, 0) as land_total_ratio_city,
     total_share_city / nullif(land_share_city, 0) as land_value_alignment_index,
     land_share_city * total_net_taxes_city as land_value_shift_taxes,
-    st_transform(geom, '{{ var("madison_crs") }}', 'EPSG:4326') as geom_4326,
+    -- always_xy: store [lon, lat], the order web maps and GeoJSON expect
+    st_transform(geom, '{{ var("madison_crs") }}', 'EPSG:4326', always_xy := true) as geom_4326,
     TRIM(
             CONCAT(
                 CAST(house_nbr AS VARCHAR),
@@ -72,3 +73,8 @@ left outer join {{ ref('int_parcels_vacant_context') }} vacant_context
 {% if is_incremental() %}
 where parcels.parcel_year >= (select max(parcel_year) from {{ this }})
 {% endif %}
+-- Spatial (Hilbert) order clusters nearby parcels into the same parquet row
+-- groups, so readers filtering by area (e.g. on x_coord / y_coord) can skip
+-- most of the file. Row group size is set in ducklake_options().
+order by parcels.parcel_year,
+    st_hilbert(parcels.geom, (select st_extent(st_extent_agg(geom)) from parcel_tax_roll))

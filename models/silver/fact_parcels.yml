@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: fact_parcels
-    description: "Parcel-level fact table joining staging parcels with the tax roll, area plan and alder district overlays, and calculated land-value and tax metrics with geometries in both local and WGS-84 CRS. Also carries order-stable zoning code lists, the buildable-vacant flag and, for vacant parcels, their neighborhood context."
+    description: "Parcel-level fact table joining staging parcels with the tax roll, area plan and alder district overlays, and calculated land-value and tax metrics with geometries in both local and WGS-84 CRS. Also carries order-stable zoning code lists, the buildable-vacant flag and, for vacant parcels, their neighborhood context. Rows are in Hilbert (spatial) order within each year so readers filtering by location can skip row groups."
     columns:
       - name: obj_id
         data_type: bigint

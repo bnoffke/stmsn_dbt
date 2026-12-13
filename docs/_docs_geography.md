@@ -11,7 +11,10 @@ This refers to the geometric representation of the parcel in a spatial format.
 {% enddocs %}
 
 {% docs geom_4326 %}
-This column typically represents geographical data in the WGS 84 coordinate system, which uses latitude and longitude degrees as coordinates. It's often used in mapping and spatial analysis to accurately position features on the Earth's surface.
+The feature's geometry reprojected to WGS 84 (EPSG:4326) for web mapping, stored in
+`[longitude, latitude]` order (`ST_X` is longitude), the order GeoJSON and web maps expect.
+Reprojected with `always_xy := true`; before December 2026 this column was stored
+latitude first. Use `geom` (EPSG:8193, US feet) for area and distance math.
 {% enddocs %}
 
 {% docs geom_local %}
@@ -51,5 +54,5 @@ The clipped overlap geometry representing the portion of a feature that falls wi
 {% enddocs %}
 
 {% docs geom_4326_geojson %}
-The geometry of a feature serialized as a GeoJSON string in the WGS 84 coordinate system (EPSG:4326), suitable for use in web mapping applications and APIs.
+The geometry of a feature serialized as a GeoJSON string in the WGS 84 coordinate system (EPSG:4326), `[longitude, latitude]` order, lightly simplified. Suitable for use in web mapping applications and APIs.
 {% enddocs %}

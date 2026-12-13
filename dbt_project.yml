@@ -23,11 +23,17 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "target"
   - "dbt_packages"
 
+on-run-start:
+  - "{{ ducklake_options() }}"
+
 on-run-end:
   - "{{ ducklake_cleanup() }}"
 
 vars:
   madison_crs: 'EPSG:8193'
+
+  # Rows per parquet row group for silver tables (see macros/ducklake_options.sql)
+  lake_row_group_size: 8192
 
   # Parcel classification (fact_parcels.is_buildable_vacant, fact_parcels_yoy).
   # Rationale for each threshold is in docs/_docs_parcel_classification.md.
