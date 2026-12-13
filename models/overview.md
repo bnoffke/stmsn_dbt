@@ -99,8 +99,8 @@ Things to know:
 ### Map tiles
 
 Don't draw parcels or sites by querying their geometry: the raw polygons are
-hundreds of MB. Every build of `fact_parcels`, `fact_sites` and `fact_streets`
-publishes the latest year as [PMTiles](https://docs.protomaps.com/pmtiles/),
+hundreds of MB. Every build of `fact_sites` and `fact_streets` publishes the
+latest year as [PMTiles](https://docs.protomaps.com/pmtiles/),
 built with tippecanoe and read with range requests, so they need no tile server.
 `https://storage.googleapis.com/stmsn-meta/tiles/manifest.json` (served
 `no-cache`) points at the current file for each layer. Tile files are never
@@ -109,7 +109,6 @@ opened before a rebuild keeps working.
 
 | Layer | Feature attributes | Zooms |
 |---|---|---|
-| `parcels` | `parcel_id`, `parcel_year`, `property_class` | 15–16 |
 | `sites` | `site_parcel_id`, `parcel_year`, `property_class` | 12–16 |
 | `streets` | `street_id`, `street_year` | 11–16 |
 
@@ -117,7 +116,12 @@ Maps overzoom past 16. Below a layer's minimum zoom, draw `fact_alder_districts`
 or `fact_area_plans` from their `geom_4326_geojson`. Tiles carry only IDs, so
 query metrics with DuckDB (no geometry columns) and attach them to features by
 ID: in MapLibre, add the source with the `pmtiles://` protocol and
-`promoteId: 'site_parcel_id'` (or `parcel_id`), then call `setFeatureState`.
+`promoteId: 'site_parcel_id'`, then call `setFeatureState`.
+
+There is no parcels layer. Every parcel has exactly its site's shape, so a
+parcels layer would only stack duplicate polygons where several parcels share a
+site (condo units). For parcel-level data, join through `site_parcel_id` and
+aggregate or list the parcels per site.
 
 ---
 

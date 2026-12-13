@@ -1,6 +1,6 @@
 """Build PMTiles from the dbt post-hook exports and publish them to GCS.
 
-The geometry models (fact_parcels, fact_sites, fact_streets) carry an
+The geometry models (fact_sites, fact_streets) carry an
 `export_tile_source` post-hook that writes their latest year to
 <export_dir>/<layer>.fgb whenever they build with `tiles_export_dir` set.
 This script turns each export into a PMTiles file with tippecanoe and
@@ -32,11 +32,13 @@ PREFIX = "tiles"
 PUBLIC_BASE = f"https://storage.googleapis.com/{BUCKET}/{PREFIX}"
 KEEP_VERSIONS = 2  # current + previous, so tabs opened before a rebuild keep working
 
-# Zoom ranges at Madison's latitude: z12 ~28 m/px (whole city), z14 ~7 m/px
-# (neighborhood), z16 ~1.75 m/px (lot lines crisp; maps overzoom past it).
-# Below a layer's minzoom the app draws districts / area plans from GeoJSON.
+# Zoom ranges, in MapLibre's 512px-tile zooms at Madison's latitude: z12 ~14 m/px
+# (whole city on screen), z14 ~3.5 m/px (neighborhood), z16 ~0.9 m/px (lot lines
+# crisp; maps overzoom past it). Below a layer's minzoom the app draws districts /
+# area plans from GeoJSON. No parcels layer: every parcel has its site's exact
+# shape, so it would only stack duplicate polygons (condo units); apps attach
+# parcel data to sites by site_parcel_id.
 LAYERS = {
-    "parcels": {"minzoom": 15, "maxzoom": 16, "year_col": "parcel_year"},
     "sites": {"minzoom": 12, "maxzoom": 16, "year_col": "parcel_year"},
     "streets": {"minzoom": 11, "maxzoom": 16, "year_col": "street_year"},
 }

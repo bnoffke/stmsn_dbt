@@ -14,7 +14,7 @@ prod *args="":
 # rebuild the geometry models and republish their PMTiles to gs://stmsn-meta/tiles/
 # (needs tippecanoe on PATH; the runner image has it)
 tiles:
-    uv run python scripts/entrypoint.py "fact_parcels fact_sites fact_streets"
+    uv run python scripts/entrypoint.py "fact_sites fact_streets"
 
 # build .pmtiles from post-hook exports in <dir> without uploading
 tiles-dry-run dir:
