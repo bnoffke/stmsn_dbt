@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: int_parcels_vacant_context
+    description: >
+      One row per vacant parcel (property_use = 'Vacant' with no improvement
+      value) per year, describing its surroundings within
+      `vacant_context_radius_ft` and labeling it infill, transitional, or
+      subdivision_edge. Joined into fact_parcels. See the
+      `vacant_context` doc for the rule and the thresholds.
+    columns:
+      - name: parcel_id
+        data_type: character varying
+        description: '{{ doc("parcel_id") }}'
+      - name: parcel_year
+        data_type: bigint
+        description: '{{ doc("parcel_year") }}'
+      - name: nearby_vacant_parcels
+        data_type: bigint
+        description: '{{ doc("nearby_vacant_parcels") }}'
+      - name: nearby_built_parcels
+        data_type: bigint
+        description: '{{ doc("nearby_built_parcels") }}'
+      - name: nearby_built_median_year_built
+        data_type: double
+        description: '{{ doc("nearby_built_median_year_built") }}'
+      - name: nearby_new_built_parcels
+        data_type: bigint
+        description: '{{ doc("nearby_new_built_parcels") }}'
+      - name: vacant_context
+        data_type: character varying
+        description: '{{ doc("vacant_context") }}'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['infill', 'transitional', 'subdivision_edge']
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - parcel_id
+              - parcel_year

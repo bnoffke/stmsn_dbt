@@ -28,7 +28,21 @@ on-run-end:
 
 vars:
   madison_crs: 'EPSG:8193'
-  
+
+  # Parcel classification (fact_parcels.is_buildable_vacant, fact_parcels_yoy).
+  # Rationale for each threshold is in docs/_docs_parcel_classification.md.
+  buildable_min_lot_sqft: 5000
+  buildable_min_land_value: 50000
+  platted_max_prev_land_value: 1000
+
+  # int_parcels_vacant_context: tuned by eye against the 2026 roll.
+  vacant_context_radius_ft: 500
+  vacant_context_min_built: 5
+  vacant_context_new_share: 0.5
+  vacant_context_new_build_since: 2015
+  vacant_context_infill_max_median_year: 2000
+  vacant_context_infill_max_vacant: 3
+
 
 seeds:
   stmsn_dbt:

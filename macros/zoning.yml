@@ -1,0 +1,23 @@
+version: 2
+
+macros:
+  - name: zoning_codes
+    description: >
+      Parses a comma-separated zoning string (e.g. `zoning_all`) into a sorted,
+      de-duplicated, upper-cased list with blanks removed. The source order of
+      `zoning_all` is not stable between years, so compare these lists, never
+      the raw strings.
+    arguments:
+      - name: column
+        type: string
+        description: SQL expression for the comma-separated zoning string.
+
+  - name: base_zoning_codes
+    description: >
+      Filters a list produced by `zoning_codes()` down to base zoning districts,
+      dropping the overlay districts: `WP-*` (wellhead protection), `HIS-*`
+      (historic) and `W` (wetland).
+    arguments:
+      - name: codes
+        type: string
+        description: SQL expression for a zoning code list from `zoning_codes()`.

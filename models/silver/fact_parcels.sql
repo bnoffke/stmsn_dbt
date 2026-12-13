@@ -43,7 +43,20 @@ select parcels.*,
             )
         ) AS full_address,
     area_plans.area_plan_name,
-    alder_districts.alder_district_name
+    alder_districts.alder_district_name,
+    coalesce(
+        parcels.property_class = 'Residential'
+        and parcels.property_use = 'Vacant'
+        and coalesce(parcels.current_improvement_value, 0) = 0
+        and parcels.lot_size >= {{ var('buildable_min_lot_sqft') }}
+        and parcels.current_land_value >= {{ var('buildable_min_land_value') }},
+        false
+    ) as is_buildable_vacant,
+    vacant_context.vacant_context,
+    vacant_context.nearby_vacant_parcels,
+    vacant_context.nearby_built_parcels,
+    vacant_context.nearby_built_median_year_built,
+    vacant_context.nearby_new_built_parcels
 from parcel_tax_roll parcels
 left outer join {{ ref('int_parcels_join_area_plans') }} area_plans
     on parcels.parcel_id = area_plans.parcel_id
@@ -53,6 +66,9 @@ left outer join {{ ref('int_parcels_join_alder_districts') }} alder_districts
     on parcels.parcel_id = alder_districts.parcel_id
     and parcels.parcel_year = alder_districts.parcel_year
     and alder_districts.intersect_rank = 1
+left outer join {{ ref('int_parcels_vacant_context') }} vacant_context
+    on parcels.parcel_id = vacant_context.parcel_id
+    and parcels.parcel_year = vacant_context.parcel_year
 {% if is_incremental() %}
 where parcels.parcel_year >= (select max(parcel_year) from {{ this }})
 {% endif %}

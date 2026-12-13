@@ -1,0 +1,158 @@
+version: 2
+
+models:
+  - name: fact_parcels_yoy
+    description: >
+      Year-over-year parcel changes: one row per parcel per year next to the
+      same parcel's prior-year row (left join, so new parcels have
+      has_prev_year = false). Carries value and tax changes, use and zoning
+      changes, newly-platted detection and the vacant-lot classification.
+      Geometry-free, with money as DOUBLE, so it is cheap to query from
+      DuckDB-WASM; join to fact_parcels on parcel_id + parcel_year for
+      geometry or other attributes.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - parcel_id
+              - parcel_year
+    columns:
+      - name: parcel_id
+        data_type: character varying
+        description: '{{ doc("parcel_id") }}'
+        data_tests:
+          - not_null
+      - name: parcel_year
+        data_type: bigint
+        description: '{{ doc("parcel_year") }}'
+        data_tests:
+          - not_null
+      - name: has_prev_year
+        data_type: boolean
+        description: '{{ doc("has_prev_year") }}'
+      - name: site_parcel_id
+        data_type: character varying
+        description: '{{ doc("site_parcel_id") }}'
+      - name: full_address
+        data_type: character varying
+        description: '{{ doc("full_address") }}'
+      - name: alder_district_name
+        data_type: character varying
+        description: '{{ doc("alder_district_name") }}'
+      - name: area_plan_name
+        data_type: character varying
+        description: '{{ doc("area_plan_name") }}'
+      - name: lot_size
+        data_type: double
+        description: '{{ doc("lot_size") }}'
+      - name: prev_property_class
+        data_type: character varying
+        description: '{{ doc("property_class") }}'
+      - name: property_class
+        data_type: character varying
+        description: '{{ doc("property_class") }}'
+      - name: prev_property_use
+        data_type: character varying
+        description: '{{ doc("property_use") }}'
+      - name: property_use
+        data_type: character varying
+        description: '{{ doc("property_use") }}'
+      - name: use_changed
+        data_type: boolean
+        description: '{{ doc("use_changed") }}'
+      - name: prev_zoning_codes
+        data_type: varchar[]
+        description: '{{ doc("zoning_codes") }}'
+      - name: zoning_codes
+        data_type: varchar[]
+        description: '{{ doc("zoning_codes") }}'
+      - name: prev_base_zoning
+        data_type: character varying
+        description: '{{ doc("base_zoning") }}'
+      - name: base_zoning
+        data_type: character varying
+        description: '{{ doc("base_zoning") }}'
+      - name: zoning_changed
+        data_type: boolean
+        description: '{{ doc("zoning_changed") }}'
+      - name: base_zoning_changed
+        data_type: boolean
+        description: '{{ doc("base_zoning_changed") }}'
+      - name: zoning_codes_added
+        data_type: varchar[]
+        description: '{{ doc("zoning_codes_added") }}'
+      - name: zoning_codes_removed
+        data_type: varchar[]
+        description: '{{ doc("zoning_codes_removed") }}'
+      - name: prev_current_land_value
+        data_type: double
+        description: '{{ doc("yoy_prev_value") }}'
+      - name: current_land_value
+        data_type: double
+        description: '{{ doc("current_land_value") }}'
+      - name: current_land_value_change
+        data_type: double
+        description: '{{ doc("yoy_change") }}'
+      - name: current_land_value_pct_change
+        data_type: double
+        description: '{{ doc("yoy_pct_change") }}'
+      - name: prev_current_improvement_value
+        data_type: double
+        description: '{{ doc("yoy_prev_value") }}'
+      - name: current_improvement_value
+        data_type: double
+        description: '{{ doc("current_improvement_value") }}'
+      - name: current_improvement_value_change
+        data_type: double
+        description: '{{ doc("yoy_change") }}'
+      - name: current_improvement_value_pct_change
+        data_type: double
+        description: '{{ doc("yoy_pct_change") }}'
+      - name: prev_current_total_value
+        data_type: double
+        description: '{{ doc("yoy_prev_value") }}'
+      - name: current_total_value
+        data_type: double
+        description: '{{ doc("current_total_value") }}'
+      - name: current_total_value_change
+        data_type: double
+        description: '{{ doc("yoy_change") }}'
+      - name: current_total_value_pct_change
+        data_type: double
+        description: '{{ doc("yoy_pct_change") }}'
+      - name: prev_net_taxes
+        data_type: double
+        description: '{{ doc("yoy_prev_value") }}'
+      - name: net_taxes
+        data_type: double
+        description: '{{ doc("net_taxes") }}'
+      - name: net_taxes_change
+        data_type: double
+        description: '{{ doc("yoy_change") }}'
+      - name: net_taxes_pct_change
+        data_type: double
+        description: '{{ doc("yoy_pct_change") }}'
+      - name: prev_total_taxes
+        data_type: double
+        description: '{{ doc("yoy_prev_value") }}'
+      - name: total_taxes
+        data_type: double
+        description: '{{ doc("total_taxes") }}'
+      - name: total_taxes_change
+        data_type: double
+        description: '{{ doc("yoy_change") }}'
+      - name: total_taxes_pct_change
+        data_type: double
+        description: '{{ doc("yoy_pct_change") }}'
+      - name: is_newly_platted
+        data_type: boolean
+        description: '{{ doc("is_newly_platted") }}'
+      - name: prev_is_buildable_vacant
+        data_type: boolean
+        description: '{{ doc("prev_is_buildable_vacant") }}'
+      - name: is_buildable_vacant
+        data_type: boolean
+        description: '{{ doc("is_buildable_vacant") }}'
+      - name: vacant_context
+        data_type: character varying
+        description: '{{ doc("vacant_context") }}'
