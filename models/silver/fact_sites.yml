@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: fact_sites
-    description: "One row per site (grouped parcels sharing a common footprint) per parcel year, aggregating parcel-level attributes and computing derived tax and land-value metrics at the site level. Rows are in Hilbert (spatial) order within each year."
+    description: "One row per site (grouped parcels sharing a common footprint) per parcel year, aggregating parcel-level attributes and computing derived tax and land-value metrics at the site level. Rows are in Hilbert (spatial) order within each year, and each build exports the latest year to the `sites` tile layer."
     columns:
       - name: site_parcel_id
         data_type: character varying

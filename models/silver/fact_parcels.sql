@@ -1,7 +1,8 @@
 {{ config(
     tags=['parcels', 'monthly'],
     unique_key='parcel_year',
-    partition_by='parcel_year'
+    partition_by='parcel_year',
+    post_hook="{{ export_tile_source('parcels', ['parcel_id', 'parcel_year', 'property_class'], 'parcel_year') }}"
 ) }}
 
 with parcel_tax_roll as ( 

@@ -49,6 +49,9 @@ vars:
   vacant_context_infill_max_median_year: 2000
   vacant_context_infill_max_vacant: 3
 
+  # Set by scripts/entrypoint.py on prod runs; when unset, the
+  # export_tile_source post-hooks do nothing.
+  tiles_export_dir: null
 
 seeds:
   stmsn_dbt:

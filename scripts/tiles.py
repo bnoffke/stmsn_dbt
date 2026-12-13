@@ -1,0 +1,189 @@
+"""Build PMTiles from the dbt post-hook exports and publish them to GCS.
+
+The geometry models (fact_parcels, fact_sites, fact_streets) carry an
+`export_tile_source` post-hook that writes their latest year to
+<export_dir>/<layer>.fgb whenever they build with `tiles_export_dir` set.
+This script turns each export into a PMTiles file with tippecanoe and
+uploads it next to the catalog:
+
+    gs://stmsn-meta/tiles/<layer>/<layer>-<year>-<UTC stamp>.pmtiles   (immutable)
+    gs://stmsn-meta/tiles/manifest.json                                (no-cache)
+
+Tile files are never overwritten: a browser holding an older manifest keeps
+reading a consistent file, so they can be cached for a year. The manifest
+is the only mutable object and points at the current file for each layer.
+Older versions beyond KEEP_VERSIONS are deleted.
+
+Run directly to rebuild from an existing export directory:
+
+    uv run python scripts/tiles.py <export_dir> [--dry-run]
+"""
+
+import argparse
+import json
+import shutil
+import subprocess
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+BUCKET = "stmsn-meta"
+PREFIX = "tiles"
+PUBLIC_BASE = f"https://storage.googleapis.com/{BUCKET}/{PREFIX}"
+KEEP_VERSIONS = 2  # current + previous, so tabs opened before a rebuild keep working
+
+# Zoom ranges at Madison's latitude: z12 ~28 m/px (whole city), z14 ~7 m/px
+# (neighborhood), z16 ~1.75 m/px (lot lines crisp; maps overzoom past it).
+# Below a layer's minzoom the app draws districts / area plans from GeoJSON.
+LAYERS = {
+    "parcels": {"minzoom": 15, "maxzoom": 16, "year_col": "parcel_year"},
+    "sites": {"minzoom": 12, "maxzoom": 16, "year_col": "parcel_year"},
+    "streets": {"minzoom": 11, "maxzoom": 16, "year_col": "street_year"},
+}
+
+
+def build_pmtiles(source: Path, layer: str, out_dir: Path) -> Path:
+    cfg = LAYERS[layer]
+    out = out_dir / f"{layer}.pmtiles"
+    subprocess.run(
+        [
+            "tippecanoe",
+            "--output", str(out),
+            "--layer", layer,
+            "--minimum-zoom", str(cfg["minzoom"]),
+            "--maximum-zoom", str(cfg["maxzoom"]),
+            # FlatGeobuf int64 columns arrive as strings; the app filters on year
+            "--attribute-type", f"{cfg['year_col']}:int",
+            # Drop (never merge) features where tiles get too dense: merging
+            # would lose the per-feature IDs the app joins metrics on.
+            "--drop-densest-as-needed",
+            "--extend-zooms-if-still-dropping",
+            "--force",
+            "--quiet",
+            str(source),
+        ],
+        check=True,
+    )
+    return out
+
+
+def source_year(source: Path, year_col: str) -> int:
+    import duckdb
+
+    con = duckdb.connect()
+    con.execute("install spatial; load spatial")
+    return con.execute(f"select max({year_col}) from st_read(?)", [str(source)]).fetchone()[0]
+
+
+def update_manifest(bucket, entries: dict) -> dict:
+    """Read-modify-write the manifest, failing rather than clobbering a concurrent write."""
+    blob = bucket.blob(f"{PREFIX}/manifest.json")
+    if blob.exists():
+        blob.reload()
+        manifest = json.loads(blob.download_as_text(if_generation_match=blob.generation))
+        generation = blob.generation
+    else:
+        manifest, generation = {}, 0  # 0 = only create if still absent
+    manifest.setdefault("layers", {}).update(entries)
+    manifest["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    blob.cache_control = "no-cache"
+    blob.upload_from_string(
+        json.dumps(manifest, indent=2),
+        content_type="application/json",
+        if_generation_match=generation,
+    )
+    return manifest
+
+
+def prune(bucket, layer: str, keep_name: str) -> list[str]:
+    """Delete all but the newest KEEP_VERSIONS tile files for a layer.
+
+    Deletes by generation: stmsn-meta is versioned, and a plain delete would
+    leave each old file behind as a noncurrent version.
+    """
+    blobs = sorted(
+        bucket.list_blobs(prefix=f"{PREFIX}/{layer}/"),
+        key=lambda b: b.time_created,
+        reverse=True,
+    )
+    deleted = []
+    for blob in blobs[KEEP_VERSIONS:]:
+        if blob.name == keep_name:
+            continue
+        bucket.blob(blob.name, generation=blob.generation).delete()
+        deleted.append(blob.name)
+    return deleted
+
+
+def publish(export_dir: Path, dry_run: bool = False) -> dict:
+    """Build and upload a PMTiles file for every layer export in export_dir."""
+    export_dir = Path(export_dir)
+    sources = {p.stem: p for p in sorted(export_dir.glob("*.fgb")) if p.stem in LAYERS}
+    if not sources:
+        print("tiles: no layer exports found, nothing to publish")
+        return {}
+    if shutil.which("tippecanoe") is None:
+        raise RuntimeError(
+            "tiles: tippecanoe is not on PATH. It ships in the runner image; locally, "
+            "install it or pass --no-tiles to scripts/entrypoint.py (`just prod ... --no-tiles`)."
+        )
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    bucket = None
+    if not dry_run:
+        from google.cloud import storage
+
+        bucket = storage.Client().bucket(BUCKET)
+
+    entries = {}
+    with tempfile.TemporaryDirectory(prefix="stmsn-tiles-") as tmp:
+        for layer, source in sources.items():
+            year = source_year(source, LAYERS[layer]["year_col"])
+            pmtiles = build_pmtiles(source, layer, Path(tmp))
+            name = f"{PREFIX}/{layer}/{layer}-{year}-{stamp}.pmtiles"
+            size_mb = pmtiles.stat().st_size / 1e6
+            entries[layer] = {
+                "url": f"https://storage.googleapis.com/{BUCKET}/{name}",
+                "year": year,
+                "minzoom": LAYERS[layer]["minzoom"],
+                "maxzoom": LAYERS[layer]["maxzoom"],
+                "built_at": stamp,
+            }
+            if dry_run:
+                kept = export_dir / pmtiles.name
+                shutil.copy(pmtiles, kept)
+                print(f"tiles: [dry run] {layer} {year}: {size_mb:.1f} MB -> {kept} (would upload {name})")
+                continue
+            blob = bucket.blob(name)
+            blob.cache_control = "public, max-age=31536000, immutable"
+            blob.upload_from_filename(
+                str(pmtiles), content_type="application/vnd.pmtiles", if_generation_match=0
+            )
+            print(f"tiles: uploaded {layer} {year}: {size_mb:.1f} MB -> gs://{BUCKET}/{name}")
+
+    if dry_run:
+        return entries
+
+    update_manifest(bucket, entries)
+    print(f"tiles: manifest updated at {PUBLIC_BASE}/manifest.json")
+    for layer, entry in entries.items():
+        current = entry["url"].split(f"{BUCKET}/", 1)[1]
+        for name in prune(bucket, layer, current):
+            print(f"tiles: deleted old {name}")
+    return entries
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("export_dir", type=Path, help="directory holding <layer>.fgb exports")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="build the .pmtiles next to the exports; upload nothing",
+    )
+    args = parser.parse_args()
+    publish(args.export_dir, dry_run=args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

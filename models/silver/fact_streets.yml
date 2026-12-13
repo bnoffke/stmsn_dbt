@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: fact_streets
-    description: "Enriched street segments joining staging streets with their primary area plan and alder district overlays, plus a WGS-84 geometry for web mapping. Rows are in Hilbert (spatial) order within each year."
+    description: "Enriched street segments joining staging streets with their primary area plan and alder district overlays, plus a WGS-84 geometry for web mapping. Rows are in Hilbert (spatial) order within each year, and each build exports the latest year to the `streets` tile layer."
     columns:
       - name: street_id
         data_type: character varying

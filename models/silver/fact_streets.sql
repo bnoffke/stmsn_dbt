@@ -1,7 +1,8 @@
 {{ config(
     tags=['streets', 'monthly'],
     unique_key='street_year',
-    partition_by='street_year'
+    partition_by='street_year',
+    post_hook="{{ export_tile_source('streets', ['street_id', 'street_year'], 'street_year') }}"
 ) }}
 
 select *,
