@@ -123,6 +123,30 @@ parcels layer would only stack duplicate polygons where several parcels share a
 site (condo units). For parcel-level data, join through `site_parcel_id` and
 aggregate or list the parcels per site.
 
+### Web assets
+
+For a fast first view, skip the catalog entirely. The same builds publish small
+geometry-free Parquet files (ZSTD, one row group, latest year only) next to the
+tiles, listed under `assets` in the manifest with their `url`, `year` and
+`bytes`. They are immutable and cached for a year like the tiles. Read them
+whole, with DuckDB's `read_parquet` or a JS reader such as hyparquet, and attach
+the catalog only for drill-down queries.
+
+| Asset | Built by | Contents |
+|---|---|---|
+| `sites` | `fact_sites` | One row per site: class/use, area plan and district, values, taxes, lot size, the three per-sqft/index metrics, parcel count, and `x`/`y` (a point inside the site, EPSG:8193 feet). About 2 MB. |
+| `addresses` | `fact_parcels` | `full_address`, `parcel_id`, `site_parcel_id`, `x`/`y`: an address search index. About 1.3 MB. |
+| `area_plans`, `alder_districts` | `fact_area_plans`, `fact_alder_districts` | Each area's metrics and `geom_4326_geojson`. Under 0.1 MB each. |
+
+The `x`/`y` points give every site a location without geometry, so a drill-down
+can always filter `fact_parcels` on `x_coord`/`y_coord`. Two tables are laid out
+for per-parcel lookups: `fact_tax_roll_by_parcel` (ordered by `parcel_id`, then
+`tax_year`) answers one parcel's or one building's tax history from one row
+group (it lives in the `serving` schema, for tables laid out for one access
+pattern), and `fact_parcels_yoy` is ordered by `site_parcel_id` within each year.
+Filter with `parcel_id between <min> and <max>` (or `site_parcel_id = ?`) so the
+row-group statistics can do the skipping.
+
 ---
 
 **Project:** [github.com/bnoffke/stmsn-dbt](https://github.com/bnoffke/stmsn-dbt)

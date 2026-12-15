@@ -34,6 +34,10 @@ vars:
 
   # Rows per parquet row group for silver tables (see macros/ducklake_options.sql)
   lake_row_group_size: 8192
+  # ...and for serving tables, which are read by point lookups. Smaller groups
+  # make each lookup cheaper but the footer (read once per session) bigger;
+  # 4096 measured best over a few lookups from DuckDB-WASM.
+  serving_row_group_size: 4096
 
   # Parcel classification (fact_parcels.is_buildable_vacant, fact_parcels_yoy).
   # Rationale for each threshold is in docs/_docs_parcel_classification.md.
@@ -76,3 +80,9 @@ models:
       +schema: 'gold'
       +materialized: incremental
       +incremental_strategy: delete+insert
+    # Tables laid out for one consumer's access pattern (apps, APIs): same data
+    # as silver/gold, re-sorted and in small row groups so point lookups read
+    # little. Rebuilt whole each run; see ducklake_options() for the row groups.
+    serving:
+      +schema: 'serving'
+      +materialized: table

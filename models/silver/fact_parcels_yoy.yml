@@ -9,7 +9,8 @@ models:
       changes, newly-platted detection and the vacant-lot classification.
       Geometry-free, with money as DOUBLE, so it is cheap to query from
       DuckDB-WASM; join to fact_parcels on parcel_id + parcel_year for
-      geometry or other attributes.
+      geometry or other attributes. Rows are ordered by site_parcel_id within
+      each year, so a lookup for one site reads a single row group.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

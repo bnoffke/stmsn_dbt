@@ -21,3 +21,25 @@ exposures:
       - ref('fact_sites')
       - ref('fact_area_plans')
       - ref('fact_alder_districts')
+
+  - name: madison_tax_map
+    label: "Madison Tax Map"
+    type: application
+    maturity: low
+    url: https://github.com/bnoffke/madison-tax-map
+    description: >
+      A static, map-first web app (GitHub Pages) for Madison property taxes and
+      land value. It paints from the web assets and PMTiles published next to
+      the catalog (see the Web assets section of the overview), then queries
+      the DuckLake catalog from DuckDB-WASM for parcel drill-downs, tax history
+      and year-over-year changes.
+    owner:
+      name: Ben Noffke
+      email: bnoffke3790@gmail.com
+    depends_on:
+      - ref('fact_sites')
+      - ref('fact_parcels')
+      - ref('fact_parcels_yoy')
+      - ref('fact_tax_roll_by_parcel')
+      - ref('fact_area_plans')
+      - ref('fact_alder_districts')
