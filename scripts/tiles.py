@@ -9,10 +9,20 @@ uploads it next to the catalog:
     gs://stmsn-meta/tiles/<layer>/<layer>-<year>-<UTC stamp>.pmtiles   (immutable)
     gs://stmsn-meta/tiles/manifest.json                                (no-cache)
 
-Tile files are never overwritten: a browser holding an older manifest keeps
-reading a consistent file, so they can be cached for a year. The manifest
-is the only mutable object and points at the current file for each layer.
-Older versions beyond KEEP_VERSIONS are deleted.
+Geometry-free "web assets" ride along: models with an export_web_asset
+post-hook (macros/export_web_asset.sql) write <export_dir>/<name>.parquet,
+and each one is uploaded as
+
+    gs://stmsn-meta/tiles/assets/<name>/<name>-<year>-<UTC stamp>.parquet  (immutable)
+
+and listed under "assets" in the manifest. Apps download these whole for a
+fast first paint (site metrics, area overlays, the address index) and only
+attach the DuckLake catalog for drill-down queries.
+
+Tile and asset files are never overwritten: a browser holding an older
+manifest keeps reading a consistent file, so they can be cached for a year.
+The manifest is the only mutable object and points at the current file for
+each layer and asset. Older versions beyond KEEP_VERSIONS are deleted.
 
 Run directly to rebuild from an existing export directory:
 
@@ -42,6 +52,9 @@ LAYERS = {
     "sites": {"minzoom": 12, "maxzoom": 16, "year_col": "parcel_year"},
     "streets": {"minzoom": 11, "maxzoom": 16, "year_col": "street_year"},
 }
+
+# Web assets (export_web_asset post-hooks): every one has a `year` column.
+ASSETS = {"sites", "addresses", "area_plans", "alder_districts"}
 
 
 def build_pmtiles(source: Path, layer: str, out_dir: Path) -> Path:
@@ -77,7 +90,13 @@ def source_year(source: Path, year_col: str) -> int:
     return con.execute(f"select max({year_col}) from st_read(?)", [str(source)]).fetchone()[0]
 
 
-def update_manifest(bucket, entries: dict) -> dict:
+def parquet_year(source: Path) -> int:
+    import duckdb
+
+    return duckdb.connect().execute("select max(year) from read_parquet(?)", [str(source)]).fetchone()[0]
+
+
+def update_manifest(bucket, entries: dict, assets: dict | None = None) -> dict:
     """Read-modify-write the manifest, failing rather than clobbering a concurrent write."""
     blob = bucket.blob(f"{PREFIX}/manifest.json")
     if blob.exists():
@@ -87,6 +106,8 @@ def update_manifest(bucket, entries: dict) -> dict:
     else:
         manifest, generation = {}, 0  # 0 = only create if still absent
     manifest.setdefault("layers", {}).update(entries)
+    if assets:
+        manifest.setdefault("assets", {}).update(assets)
     manifest["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     blob.cache_control = "no-cache"
     blob.upload_from_string(
@@ -98,7 +119,8 @@ def update_manifest(bucket, entries: dict) -> dict:
 
 
 def prune(bucket, layer: str, keep_name: str) -> list[str]:
-    """Delete all but the newest KEEP_VERSIONS tile files for a layer.
+    """Delete all but the newest KEEP_VERSIONS files under tiles/<layer>/ (a
+    tile layer, or "assets/<name>" for a web asset).
 
     Deletes by generation: stmsn-meta is versioned, and a plain delete would
     leave each old file behind as a noncurrent version.
@@ -118,13 +140,15 @@ def prune(bucket, layer: str, keep_name: str) -> list[str]:
 
 
 def publish(export_dir: Path, dry_run: bool = False) -> dict:
-    """Build and upload a PMTiles file for every layer export in export_dir."""
+    """Build and upload a PMTiles file for every layer export in export_dir,
+    and upload every web asset export next to them."""
     export_dir = Path(export_dir)
     sources = {p.stem: p for p in sorted(export_dir.glob("*.fgb")) if p.stem in LAYERS}
-    if not sources:
-        print("tiles: no layer exports found, nothing to publish")
+    asset_sources = {p.stem: p for p in sorted(export_dir.glob("*.parquet")) if p.stem in ASSETS}
+    if not sources and not asset_sources:
+        print("tiles: no layer or asset exports found, nothing to publish")
         return {}
-    if shutil.which("tippecanoe") is None:
+    if sources and shutil.which("tippecanoe") is None:
         raise RuntimeError(
             "tiles: tippecanoe is not on PATH. It ships in the runner image; locally, "
             "install it or pass --no-tiles to scripts/entrypoint.py (`just prod ... --no-tiles`)."
@@ -163,16 +187,41 @@ def publish(export_dir: Path, dry_run: bool = False) -> dict:
             )
             print(f"tiles: uploaded {layer} {year}: {size_mb:.1f} MB -> gs://{BUCKET}/{name}")
 
-    if dry_run:
-        return entries
+    assets = {}
+    for asset, source in asset_sources.items():
+        year = parquet_year(source)
+        name = f"{PREFIX}/assets/{asset}/{asset}-{year}-{stamp}.parquet"
+        size = source.stat().st_size
+        assets[asset] = {
+            "url": f"https://storage.googleapis.com/{BUCKET}/{name}",
+            "year": year,
+            "bytes": size,
+            "built_at": stamp,
+        }
+        if dry_run:
+            print(f"tiles: [dry run] asset {asset} {year}: {size / 1e6:.2f} MB (would upload {name})")
+            continue
+        blob = bucket.blob(name)
+        blob.cache_control = "public, max-age=31536000, immutable"
+        blob.upload_from_filename(
+            str(source), content_type="application/vnd.apache.parquet", if_generation_match=0
+        )
+        print(f"tiles: uploaded asset {asset} {year}: {size / 1e6:.2f} MB -> gs://{BUCKET}/{name}")
 
-    update_manifest(bucket, entries)
+    if dry_run:
+        return {"layers": entries, "assets": assets}
+
+    update_manifest(bucket, entries, assets)
     print(f"tiles: manifest updated at {PUBLIC_BASE}/manifest.json")
     for layer, entry in entries.items():
         current = entry["url"].split(f"{BUCKET}/", 1)[1]
         for name in prune(bucket, layer, current):
             print(f"tiles: deleted old {name}")
-    return entries
+    for asset, entry in assets.items():
+        current = entry["url"].split(f"{BUCKET}/", 1)[1]
+        for name in prune(bucket, f"assets/{asset}", current):
+            print(f"tiles: deleted old {name}")
+    return {"layers": entries, "assets": assets}
 
 
 def main() -> None:

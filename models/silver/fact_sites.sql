@@ -2,7 +2,10 @@
     tags=['parcels', 'monthly'],
     unique_key='parcel_year',
     partition_by='parcel_year',
-    post_hook="{{ export_tile_source('sites', ['site_parcel_id', 'parcel_year', 'property_class'], 'parcel_year') }}"
+    post_hook=[
+        "{{ export_tile_source('sites', ['site_parcel_id', 'parcel_year', 'property_class'], 'parcel_year') }}",
+        "{{ web_asset_sites() }}",
+    ]
 ) }}
 
 
