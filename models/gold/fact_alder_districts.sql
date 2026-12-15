@@ -2,8 +2,7 @@
     config(
         tags=['alder_districts', 'monthly'],
         unique_key='year_number',
-        partition_by='year_number',
-        post_hook="{{ web_asset_areas('alder_districts', 'alder_district_name') }}"
+        partition_by='year_number'
     )
 }}
 

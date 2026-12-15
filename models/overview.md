@@ -125,21 +125,26 @@ aggregate or list the parcels per site.
 
 ### Web assets
 
-For a fast first view, skip the catalog entirely. The same builds publish small
-geometry-free Parquet files (ZSTD, one row group, latest year only) next to the
-tiles, listed under `assets` in the manifest with their `url`, `year` and
-`bytes`. They are immutable and cached for a year like the tiles. Read them
-whole, with DuckDB's `read_parquet` or a JS reader such as hyparquet, and attach
-the catalog only for drill-down queries.
+For a fast first view, skip the catalog. The same builds publish the latest
+year of selected models as geometry-free Parquet files (ZSTD, one row group)
+next to the tiles, listed under `assets` in the manifest by model name with
+their `url`, `year` and `bytes`. Every non-geometry column is included, so the
+files follow the models; read only the columns you need with range requests
+(DuckDB's `read_parquet`, or a JS reader such as hyparquet) and attach the
+catalog only for drill-down queries. Like the tiles, they are immutable and
+cached for a year.
 
-| Asset | Built by | Contents |
+| Asset | Size | Typical use |
 |---|---|---|
-| `sites` | `fact_sites` | One row per site: class/use, area plan and district, values, taxes, lot size, the three per-sqft/index metrics, parcel count, and `x`/`y` (a point inside the site, EPSG:8193 feet). About 2 MB. |
-| `addresses` | `fact_parcels` | `full_address`, `parcel_id`, `site_parcel_id`, `x`/`y`: an address search index. About 1.3 MB. |
-| `area_plans`, `alder_districts` | `fact_area_plans`, `fact_alder_districts` | Each area's metrics and `geom_4326_geojson`. Under 0.1 MB each. |
+| `fact_sites` | ~10 MB (a map's metrics are ~3 MB of it) | Site metrics; `x_coord`/`y_coord` locate each site |
+| `fact_parcels` | ~10 MB (address search columns ~2 MB) | Address search, parcel lookups |
+| `fact_area_plans`, `fact_alder_districts` (every overlay) | <0.1 MB each | Area metrics and `geom_4326_geojson` |
 
-The `x`/`y` points give every site a location without geometry, so a drill-down
-can always filter `fact_parcels` on `x_coord`/`y_coord`. Two tables are laid out
+Overlays built with `generate_fact_overlay` are exported automatically; any
+other model opts in with a post-hook calling `export_web_asset('<year column>')`.
+
+`fact_sites.x_coord`/`y_coord` give every site a location without geometry, so a
+drill-down can always filter `fact_parcels` on `x_coord`/`y_coord`. Two tables are laid out
 for per-parcel lookups: `fact_tax_roll_by_parcel` (ordered by `parcel_id`, then
 `tax_year`) answers one parcel's or one building's tax history from one row
 group (it lives in the `serving` schema, for tables laid out for one access

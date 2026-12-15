@@ -10,14 +10,14 @@ uploads it next to the catalog:
     gs://stmsn-meta/tiles/manifest.json                                (no-cache)
 
 Geometry-free "web assets" ride along: models with an export_web_asset
-post-hook (macros/export_web_asset.sql) write <export_dir>/<name>.parquet,
-and each one is uploaded as
+post-hook (macros/export_web_asset.sql; every overlay has one) write their
+latest year to <export_dir>/<model>.parquet, and each one is uploaded as
 
-    gs://stmsn-meta/tiles/assets/<name>/<name>-<year>-<UTC stamp>.parquet  (immutable)
+    gs://stmsn-meta/tiles/assets/<model>/<model>-<year>-<UTC stamp>.parquet  (immutable)
 
-and listed under "assets" in the manifest. Apps download these whole for a
-fast first paint (site metrics, area overlays, the address index) and only
-attach the DuckLake catalog for drill-down queries.
+and listed under "assets" in the manifest, keyed by model name. Apps read the
+columns they need from these with range requests for a fast first paint, and
+only attach the DuckLake catalog for drill-down queries.
 
 Tile and asset files are never overwritten: a browser holding an older
 manifest keeps reading a consistent file, so they can be cached for a year.
@@ -52,9 +52,6 @@ LAYERS = {
     "sites": {"minzoom": 12, "maxzoom": 16, "year_col": "parcel_year"},
     "streets": {"minzoom": 11, "maxzoom": 16, "year_col": "street_year"},
 }
-
-# Web assets (export_web_asset post-hooks): every one has a `year` column.
-ASSETS = {"sites", "addresses", "area_plans", "alder_districts"}
 
 
 def build_pmtiles(source: Path, layer: str, out_dir: Path) -> Path:
@@ -91,9 +88,18 @@ def source_year(source: Path, year_col: str) -> int:
 
 
 def parquet_year(source: Path) -> int:
+    """Latest year in a web asset; export_web_asset records which column holds it."""
     import duckdb
 
-    return duckdb.connect().execute("select max(year) from read_parquet(?)", [str(source)]).fetchone()[0]
+    con = duckdb.connect()
+    row = con.execute(
+        "select value::varchar from parquet_kv_metadata(?) where key::varchar = 'year_column'",
+        [str(source)],
+    ).fetchone()
+    if row is None:
+        raise ValueError(f"tiles: {source.name} has no year_column metadata (not an export_web_asset file?)")
+    col = row[0].replace('"', '""')
+    return con.execute(f'select max("{col}") from read_parquet(?)', [str(source)]).fetchone()[0]
 
 
 def update_manifest(bucket, entries: dict, assets: dict | None = None) -> dict:
@@ -144,7 +150,7 @@ def publish(export_dir: Path, dry_run: bool = False) -> dict:
     and upload every web asset export next to them."""
     export_dir = Path(export_dir)
     sources = {p.stem: p for p in sorted(export_dir.glob("*.fgb")) if p.stem in LAYERS}
-    asset_sources = {p.stem: p for p in sorted(export_dir.glob("*.parquet")) if p.stem in ASSETS}
+    asset_sources = {p.stem: p for p in sorted(export_dir.glob("*.parquet"))}
     if not sources and not asset_sources:
         print("tiles: no layer or asset exports found, nothing to publish")
         return {}

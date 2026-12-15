@@ -2,8 +2,7 @@
     config(
         tags=['area_plans', 'monthly'],
         unique_key='year_number',
-        partition_by='year_number',
-        post_hook="{{ web_asset_areas('area_plans', 'area_plan_name') }}"
+        partition_by='year_number'
     )
 }}
 

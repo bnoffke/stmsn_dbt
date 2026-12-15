@@ -2,7 +2,7 @@
     tags=['parcels', 'monthly'],
     unique_key='parcel_year',
     partition_by='parcel_year',
-    post_hook="{{ web_asset_addresses() }}"
+    post_hook="{{ export_web_asset('parcel_year') }}"
 ) }}
 
 with parcel_tax_roll as ( 
