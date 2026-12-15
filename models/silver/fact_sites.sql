@@ -2,7 +2,10 @@
     tags=['parcels', 'monthly'],
     unique_key='parcel_year',
     partition_by='parcel_year',
-    post_hook="{{ export_tile_source('sites', ['site_parcel_id', 'parcel_year', 'property_class'], 'parcel_year') }}"
+    post_hook=[
+        "{{ export_tile_source('sites', ['site_parcel_id', 'parcel_year', 'property_class'], 'parcel_year') }}",
+        "{{ export_web_asset('parcel_year') }}",
+    ]
 ) }}
 
 
@@ -70,6 +73,10 @@ agg_cte as (
 
 select *,
     ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom_4326, 0.00001)) geom_4326_geojson,
+    -- A point inside the site (EPSG:8193 feet; a centroid can fall outside an
+    -- L-shaped lot), so readers can locate a site without its geometry.
+    st_x(st_pointonsurface(geom)) as x_coord,
+    st_y(st_pointonsurface(geom)) as y_coord,
     net_taxes / nullif(current_total_value, 0) as tax_rate,
     net_taxes / nullif(lot_size, 0) as net_taxes_per_sqft_lot,
     total_taxes / nullif(lot_size, 0) as total_taxes_per_sqft_lot,

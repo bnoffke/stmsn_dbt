@@ -136,6 +136,12 @@ models:
       - name: geom_4326_geojson
         data_type: json
         description: '{{ doc("geom_4326_geojson") }}'
+      - name: x_coord
+        data_type: double
+        description: "X of a point inside the site (ST_PointOnSurface of geom), in EPSG:8193 US feet. Locates a site without reading its geometry."
+      - name: y_coord
+        data_type: double
+        description: "Y of a point inside the site (ST_PointOnSurface of geom), in EPSG:8193 US feet."
       - name: tax_rate
         data_type: double
         description: '{{ doc("tax_rate") }}'

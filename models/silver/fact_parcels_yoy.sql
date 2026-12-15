@@ -97,3 +97,6 @@ left join parcels prev
 {% if is_incremental() %}
 where curr.parcel_year >= (select max(parcel_year) from {{ this }})
 {% endif %}
+-- Site order within each year: apps look up one site's parcels
+-- (site_parcel_id = ?), and min/max statistics then skip all but one row group.
+order by curr.parcel_year, curr.site_parcel_id, curr.parcel_id

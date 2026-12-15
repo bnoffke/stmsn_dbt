@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: fact_tax_roll_by_parcel
+    description: >
+      The tax roll's assessed values and tax components, one row per parcel per
+      tax year, ordered by parcel_id then tax_year so a lookup for one parcel
+      (or one building's units) reads a single row group instead of the whole
+      table. Built for per-parcel history in browser apps (DuckDB-WASM); use
+      fact_tax_roll for year-wide analysis and the remaining columns. Money is
+      DOUBLE.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - parcel_id
+              - tax_year
+    columns:
+      - name: parcel_id
+        data_type: character varying
+        description: '{{ doc("parcel_id") }}'
+        data_tests:
+          - not_null
+      - name: tax_year
+        data_type: integer
+        description: '{{ doc("tax_year") }}'
+        data_tests:
+          - not_null
+      - name: assessed_value_land
+        data_type: double
+        description: '{{ doc("assessed_value_land") }}'
+      - name: assessed_value_improvement
+        data_type: double
+        description: '{{ doc("assessed_value_improvement") }}'
+      - name: total_assessed_value
+        data_type: double
+        description: '{{ doc("total_assessed_value") }}'
+      - name: net_tax
+        data_type: double
+        description: '{{ doc("net_tax") }}'
+      - name: city_tax
+        data_type: double
+        description: '{{ doc("city_tax") }}'
+      - name: county_tax
+        data_type: double
+        description: '{{ doc("county_tax") }}'
+      - name: school_tax
+        data_type: double
+        description: '{{ doc("school_tax") }}'
+      - name: matc_tax
+        data_type: double
+        description: '{{ doc("matc_tax") }}'

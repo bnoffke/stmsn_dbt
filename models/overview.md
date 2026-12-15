@@ -123,6 +123,35 @@ parcels layer would only stack duplicate polygons where several parcels share a
 site (condo units). For parcel-level data, join through `site_parcel_id` and
 aggregate or list the parcels per site.
 
+### Web assets
+
+For a fast first view, skip the catalog. The same builds publish the latest
+year of selected models as geometry-free Parquet files (ZSTD, one row group)
+next to the tiles, listed under `assets` in the manifest by model name with
+their `url`, `year` and `bytes`. Every non-geometry column is included, so the
+files follow the models; read only the columns you need with range requests
+(DuckDB's `read_parquet`, or a JS reader such as hyparquet) and attach the
+catalog only for drill-down queries. Like the tiles, they are immutable and
+cached for a year.
+
+| Asset | Size | Typical use |
+|---|---|---|
+| `fact_sites` | ~10 MB (a map's metrics are ~3 MB of it) | Site metrics; `x_coord`/`y_coord` locate each site |
+| `fact_parcels` | ~10 MB (address search columns ~2 MB) | Address search, parcel lookups |
+| `fact_area_plans`, `fact_alder_districts` (every overlay) | <0.1 MB each | Area metrics and `geom_4326_geojson` |
+
+Overlays built with `generate_fact_overlay` are exported automatically; any
+other model opts in with a post-hook calling `export_web_asset('<year column>')`.
+
+`fact_sites.x_coord`/`y_coord` give every site a location without geometry, so a
+drill-down can always filter `fact_parcels` on `x_coord`/`y_coord`. Two tables are laid out
+for per-parcel lookups: `fact_tax_roll_by_parcel` (ordered by `parcel_id`, then
+`tax_year`) answers one parcel's or one building's tax history from one row
+group (it lives in the `serving` schema, for tables laid out for one access
+pattern), and `fact_parcels_yoy` is ordered by `site_parcel_id` within each year.
+Filter with `parcel_id between <min> and <max>` (or `site_parcel_id = ?`) so the
+row-group statistics can do the skipping.
+
 ---
 
 **Project:** [github.com/bnoffke/stmsn-dbt](https://github.com/bnoffke/stmsn-dbt)

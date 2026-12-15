@@ -1,5 +1,8 @@
 {% macro generate_fact_overlay(overlay_ref,overlay_alias,overlay_name,display_geom_col=none) %}
 
+{#- Every overlay is published for browser maps (see export_web_asset). -#}
+{{ config(post_hook="{{ export_web_asset('year_number') }}") }}
+
 {% set ref_streets_join = "int_streets_join_" ~ overlay_alias %}
 
 with parcel_info as (
