@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: fact_parcels_by_site
+    description: >
+      Every non-geometry column of fact_parcels, ordered by parcel_year, then
+      site_parcel_id, then parcel_id, so a lookup for one site's parcels (or one
+      parcel) reads a single row group instead of several wide ones. Built for
+      parcel details in browser apps (DuckDB-WASM): filter on parcel_year and
+      site_parcel_id (or parcel_id). Use fact_parcels for spatial reads and
+      geometry. Columns and their meaning are fact_parcels'.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - parcel_id
+              - parcel_year
+    columns:
+      - name: parcel_id
+        description: '{{ doc("parcel_id") }}'
+        data_tests:
+          - not_null
+      - name: parcel_year
+        description: '{{ doc("parcel_year") }}'
+        data_tests:
+          - not_null
+      - name: site_parcel_id
+        description: '{{ doc("site_parcel_id") }}'
+        data_tests:
+          - not_null

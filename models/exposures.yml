@@ -40,6 +40,7 @@ exposures:
       - ref('fact_sites')
       - ref('fact_parcels')
       - ref('fact_parcels_yoy')
+      - ref('fact_parcels_by_site')
       - ref('fact_tax_roll_by_parcel')
       - ref('fact_area_plans')
       - ref('fact_alder_districts')
