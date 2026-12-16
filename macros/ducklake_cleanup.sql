@@ -11,14 +11,25 @@
   Small files are merged first: incremental models that append a day at a
   time (route traffic) otherwise accumulate dozens of tiny parquet files,
   and remote readers (DuckDB-WASM in particular) pay a round trip per file.
-  Merging runs before the expiry so the replaced files are deleted in the
-  same run.
+  Files with many deleted rows are rewritten first. A delete+insert
+  incremental run only marks the replaced rows deleted, so a file a table
+  build or full refresh wrote with several years in it keeps serving the
+  replaced year: every reader of that year still opens it and filters the
+  deletes out (DuckDB-WASM pays for both the file and its delete file).
+  Rewriting drops the deleted rows, keeps row order (the Hilbert and
+  serving sort orders survive) and splits by the table's partitioning.
+  delete_threshold is the deleted share that triggers it: 0.1 catches a
+  replaced year in a two-to-ten-year file and skips a few stray deletes.
+
+  Rewriting and merging run before the expiry so the replaced files are
+  deleted in the same run.
 #}
 
-{% macro ducklake_cleanup(retention=none) %}
+{% macro ducklake_cleanup(retention=none, delete_threshold=0.1) %}
   {%- if execute -%}
     {%- set cutoff = "now() - interval '" ~ retention ~ "'" if retention else "now()" -%}
     {#- 'stmsn' is the ducklake attach alias, not target.database (the in-memory default db) -#}
+    {%- do run_query("call ducklake_rewrite_data_files('stmsn', delete_threshold => " ~ delete_threshold ~ ")") -%}
     {%- do run_query("call ducklake_merge_adjacent_files('stmsn')") -%}
     {%- do run_query("call ducklake_expire_snapshots('stmsn', older_than => " ~ cutoff ~ ")") -%}
     {%- do run_query("call ducklake_cleanup_old_files('stmsn', cleanup_all => true)") -%}
