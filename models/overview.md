@@ -143,13 +143,14 @@ cached for a year.
 Overlays built with `generate_fact_overlay` are exported automatically; any
 other model opts in with a post-hook calling `export_web_asset('<year column>')`.
 
-`fact_sites.x_coord`/`y_coord` give every site a location without geometry, so a
-drill-down can always filter `fact_parcels` on `x_coord`/`y_coord`. Two tables are laid out
-for per-parcel lookups: `fact_tax_roll_by_parcel` (ordered by `parcel_id`, then
-`tax_year`) answers one parcel's or one building's tax history from one row
-group (it lives in the `serving` schema, for tables laid out for one access
-pattern), and `fact_parcels_yoy` is ordered by `site_parcel_id` within each year.
-Filter with `parcel_id between <min> and <max>` (or `site_parcel_id = ?`) so the
+`fact_sites.x_coord`/`y_coord` give every site a location without geometry.
+For per-site and per-parcel lookups, use the `serving` schema, which holds
+tables laid out for one access pattern (4,096-row groups):
+`fact_parcels_by_site` (every non-geometry column of `fact_parcels`, ordered by
+year, site and parcel) and `fact_tax_roll_by_parcel` (ordered by `parcel_id`,
+then `tax_year`) each answer a site's or a building's lookup from one or two
+row groups. `fact_parcels_yoy` is ordered by `site_parcel_id` within each year.
+Filter with `site_parcel_id = ?` or `parcel_id between <min> and <max>` so the
 row-group statistics can do the skipping.
 
 ---
