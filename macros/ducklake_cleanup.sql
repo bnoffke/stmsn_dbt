@@ -25,8 +25,17 @@
   deleted in the same run.
 #}
 
+{#-
+  Only commands that write data clean up. dbt also runs on-run-end hooks for
+  docs generate, compile, test, etc.; the docs workflow runs `docs generate`
+  against a copy of the prod catalog that it never pushes back, with
+  credentials that can't touch stmsn-lake. Compaction there would fail or,
+  worse, write files the real catalog never references. `run-operation`
+  covers `just sql ... --cleanup`.
+-#}
+
 {% macro ducklake_cleanup(retention=none, delete_threshold=0.1) %}
-  {%- if execute -%}
+  {%- if execute and flags.WHICH in ['build', 'run', 'seed', 'snapshot', 'run-operation'] -%}
     {%- set cutoff = "now() - interval '" ~ retention ~ "'" if retention else "now()" -%}
     {#- 'stmsn' is the ducklake attach alias, not target.database (the in-memory default db) -#}
     {%- do run_query("call ducklake_rewrite_data_files('stmsn', delete_threshold => " ~ delete_threshold ~ ")") -%}
