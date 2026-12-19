@@ -16,6 +16,9 @@ models:
       - name: property_use
         data_type: character varying
         description: '{{ doc("property_use") }}'
+      - name: use_group
+        data_type: character varying
+        description: "Most common `use_group` among the site's parcels. {{ doc('use_group') }}"
       - name: area_name
         data_type: character varying
         description: '{{ doc("area_name") }}'

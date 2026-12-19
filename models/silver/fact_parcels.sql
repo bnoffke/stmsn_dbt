@@ -11,7 +11,8 @@ with parcel_tax_roll as (
         coalesce(tax_roll.assessed_value_land, parcels.current_land_value) as current_land_value,
         coalesce(tax_roll.assessed_value_improvement, parcels.current_improvement_value) as current_improvement_value,
         coalesce(tax_roll.net_tax, parcels.net_taxes) as net_taxes,
-        coalesce(tax_roll.gross_tax, parcels.total_taxes) as total_taxes
+        coalesce(tax_roll.gross_tax, parcels.total_taxes) as total_taxes,
+        tax_roll.parcel_id is not null as in_tax_roll
 
     from {{ ref('int_parcels') }} parcels
     left outer join {{ ref('fact_tax_roll') }} tax_roll
@@ -44,6 +45,8 @@ select parcels.*,
                 CASE WHEN unit IS NOT NULL AND unit != '' THEN ' Unit ' || CAST(unit AS VARCHAR) ELSE '' END
             )
         ) AS full_address,
+    {{ use_group('parcels.property_class', 'parcels.property_use',
+                 'parcels.total_dwelling_units', 'parcels.current_improvement_value') }} as use_group,
     area_plans.area_plan_name,
     alder_districts.alder_district_name,
     coalesce(

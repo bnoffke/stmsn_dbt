@@ -1,0 +1,23 @@
+version: 2
+
+macros:
+  - name: use_group
+    description: >
+      Buckets a parcel into a broad use group: Single-family, Condo, 2-3 unit,
+      Apartment, Commercial (including Manufacturing), Vacant & other, or
+      Exempt. The first matching rule wins; see the macro for the order. Used
+      for `fact_parcels.use_group` and any summary that needs a handful of
+      use categories.
+    arguments:
+      - name: property_class
+        type: string
+        description: SQL expression for the property class.
+      - name: property_use
+        type: string
+        description: SQL expression for the property use.
+      - name: dwelling_units
+        type: string
+        description: SQL expression for the parcel's dwelling unit count.
+      - name: improvement_value
+        type: string
+        description: SQL expression for the assessed improvement value.

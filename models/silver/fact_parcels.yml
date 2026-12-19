@@ -307,6 +307,11 @@ models:
       - name: total_taxes
         data_type: double
         description: '{{ doc("total_taxes") }}'
+      - name: in_tax_roll
+        data_type: boolean
+        description: '{{ doc("in_tax_roll") }}'
+        data_tests:
+          - not_null
       - name: tax_rate
         data_type: double
         description: '{{ doc("tax_rate") }}'
@@ -352,6 +357,14 @@ models:
       - name: full_address
         data_type: character varying
         description: '{{ doc("full_address") }}'
+      - name: use_group
+        data_type: character varying
+        description: '{{ doc("use_group") }}'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Single-family', 'Condo', '2-3 unit', 'Apartment', 'Commercial', 'Vacant & other', 'Exempt']
       - name: area_plan_name
         data_type: character varying
         description: '{{ doc("area_plan_name") }}'
