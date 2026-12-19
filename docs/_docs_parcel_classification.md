@@ -172,3 +172,34 @@ Current-year value minus prior-year value. Null without a prior year.
 `(current - prior) / prior`, as a fraction (0.27 = +27%). Null without a prior year or
 when the prior value is zero. Exclude `is_newly_platted` rows before aggregating.
 {% enddocs %}
+
+{% docs use_group %}
+A broad use bucket from the `use_group` macro: Single-family, Condo, 2-3 unit,
+Apartment, Commercial (including Manufacturing), Vacant & other, or Exempt. The first
+matching rule wins:
+
+1. `property_class = 'Exempt'` → Exempt
+2. a vacant or parking-lot use, or no improvement value → Vacant & other
+3. Apartments, Apartment Sec 42, Condominium -apt → Apartment
+4. Single family → Single-family
+5. Condominium with at least one dwelling unit → Condo (unit-less condo parcels are
+   garages and storage lockers, so they fall through to Vacant & other)
+6. 2 Unit, 3 Unit → 2-3 unit
+7. any other Commercial or Manufacturing → Commercial
+8. everything else (agricultural, Other, condo notations) → Vacant & other
+
+Rule 2 reads the improvement value after the tax roll is applied, so a house with no
+assessed building counts as vacant.
+
+In 2026 (parcels with any value): 49,555 single-family, 11,949 condo, 3,775 2-3 unit,
+2,337 apartment, 3,681 commercial, 7,390 vacant & other.
+{% enddocs %}
+
+{% docs in_tax_roll %}
+True when the parcel matched a row of `fact_tax_roll` for the same year, so its values
+and `net_taxes` come from the roll. When it's false, they fall back to the assessor's
+parcel data, and `net_taxes` can repeat a stale bill (a split parcel inherits its
+parent's). Sum `net_taxes` over `in_tax_roll` parcels for a year's levy: in 2026 that's
+$945.98M over 82,161 parcels, versus $957.95M over every parcel. The roll's own total is
+$948.75M, and the gap is 189 roll parcels that have no `fact_parcels` row.
+{% enddocs %}

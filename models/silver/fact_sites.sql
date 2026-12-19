@@ -18,6 +18,7 @@ agg_cte as (
 
         mode(property_class) as property_class,
         mode(property_use) as property_use,
+        mode(use_group) as use_group,
         mode(area_name) as area_name,
         mode(lot_type_1) as lot_type_1,
         mode(lot_type_2) as lot_type_2,
