@@ -44,12 +44,22 @@ KEEP_VERSIONS = 2  # current + previous, so tabs opened before a rebuild keep wo
 
 # Zoom ranges, in MapLibre's 512px-tile zooms at Madison's latitude: z12 ~14 m/px
 # (whole city on screen), z14 ~3.5 m/px (neighborhood), z16 ~0.9 m/px (lot lines
-# crisp; maps overzoom past it). Below a layer's minzoom the app draws districts /
-# area plans from GeoJSON. No parcels layer: every parcel has its site's exact
-# shape, so it would only stack duplicate polygons (condo units); apps attach
+# crisp; maps overzoom past it). No parcels layer: every parcel has its site's
+# exact shape, so it would only stack duplicate polygons (condo units); apps attach
 # parcel data to sites by site_parcel_id.
+#
+# sites starts at z9, the zoom MapLibre fetches at the app's widest view (9.5), so
+# an app can show every parcel citywide when the user asks for them. Apps that
+# blend to districts / area plans when zoomed out should give their site layers a
+# minzoom of their own so these low-zoom tiles are only fetched when shown. At
+# z9-z11 lots are a pixel or two wide, so `extra` keeps every site rather than
+# letting tippecanoe thin them: tiny-polygon reduction would drop most small lots
+# and the default 500 KB tile cap would drop more (the densest z9 tile is ~510 KB).
 LAYERS = {
-    "sites": {"minzoom": 12, "maxzoom": 16, "year_col": "parcel_year"},
+    "sites": {
+        "minzoom": 9, "maxzoom": 16, "year_col": "parcel_year",
+        "extra": ["--no-tiny-polygon-reduction", "--maximum-tile-bytes", "1000000"],
+    },
     "streets": {"minzoom": 11, "maxzoom": 16, "year_col": "street_year"},
 }
 
@@ -70,6 +80,7 @@ def build_pmtiles(source: Path, layer: str, out_dir: Path) -> Path:
             # would lose the per-feature IDs the app joins metrics on.
             "--drop-densest-as-needed",
             "--extend-zooms-if-still-dropping",
+            *cfg.get("extra", []),
             "--force",
             "--quiet",
             str(source),
