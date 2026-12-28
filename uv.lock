@@ -1975,7 +1975,7 @@ dev = [{ name = "duckdb-cli", specifier = "~=1.5.4" }]
 [[package]]
 name = "stmsn-ingest"
 version = "0.1.0"
-source = { git = "https://github.com/bnoffke/stmsn-ingest#efeca00eedb9d2d7f0de4b96bdf9e0156dbfc3e9" }
+source = { git = "https://github.com/bnoffke/stmsn-ingest#89854f9461e13d3bc02356a9e44d7aa7c44d2c72" }
 dependencies = [
     { name = "duckdb" },
     { name = "gcsfs" },

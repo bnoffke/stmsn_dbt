@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_census_tracts
+    description: "Census tract boundaries for all of Dane County, matching the acs5_vintage release."
+    columns:
+      - name: tract_geoid
+        description: "{{ doc('tract_geoid') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: tract_name
+        description: "{{ doc('tract_name') }}"
+      - name: land_sqm
+        description: "Land area in square meters."
+      - name: water_sqm
+        description: "Water area in square meters."
+      - name: geom
+        description: "{{ doc('geom') }}"

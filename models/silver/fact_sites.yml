@@ -40,6 +40,14 @@ models:
       - name: area_plan_name
         data_type: character varying
         description: '{{ doc("area_plan_name") }}'
+      - name: block_group_geoid
+        data_type: varchar
+        description: '{{ doc("block_group_geoid") }}'
+        data_tests:
+          - not_null
+      - name: tract_geoid
+        data_type: varchar
+        description: '{{ doc("tract_geoid") }}'
       - name: geom
         data_type: geometry
         description: '{{ doc("geom") }}'

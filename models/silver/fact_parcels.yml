@@ -371,6 +371,14 @@ models:
       - name: alder_district_name
         data_type: character varying
         description: '{{ doc("alder_district_name") }}'
+      - name: block_group_geoid
+        data_type: varchar
+        description: '{{ doc("block_group_geoid") }}'
+        data_tests:
+          - not_null
+      - name: tract_geoid
+        data_type: varchar
+        description: '{{ doc("tract_geoid") }}'
       - name: zoning_codes
         data_type: varchar[]
         description: '{{ doc("zoning_codes") }}'

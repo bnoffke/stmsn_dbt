@@ -1,4 +1,4 @@
-{% macro generate_fact_overlay(overlay_ref,overlay_alias,overlay_name,display_geom_col=none) %}
+{% macro generate_fact_overlay(overlay_ref,overlay_alias,overlay_name,display_geom_col=none,extra_cols=[]) %}
 
 {#- Every overlay is published for browser maps (see export_web_asset). -#}
 {{ config(post_hook="{{ export_web_asset('year_number') }}") }}
@@ -128,6 +128,11 @@ select
     surface_info.total_people_impervious_surface_area / nullif(total_dwelling_units, 0) as people_surface_area_per_dwelling_unit,
     surface_info.total_vehicle_impervious_surface_area / nullif(total_dwelling_units, 0) as vehicle_surface_area_per_dwelling_unit,
 
+    {% for col in extra_cols %}
+    overlay_attributes.{{ col }},
+    {% endfor %}
+    -- Latest ACS release, the same for every year_number
+    census.* exclude (overlay_type, overlay_name)
 
 from parcel_info
 left outer join street_info
@@ -136,5 +141,12 @@ left outer join street_info
 left outer join surface_info
     on parcel_info.{{overlay_name}} = surface_info.{{overlay_name}}
     and parcel_info.parcel_year = surface_info.impervious_surface_year
+{% if extra_cols %}
+left outer join {{ ref(overlay_ref) }} overlay_attributes
+    on parcel_info.{{overlay_name}} = overlay_attributes.{{overlay_name}}
+{% endif %}
+left outer join {{ ref('int_census_overlay_metrics') }} census
+    on census.overlay_type = '{{ overlay_alias }}'
+    and parcel_info.{{overlay_name}} = census.overlay_name
 
 {% endmacro %}

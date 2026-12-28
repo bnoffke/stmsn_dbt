@@ -26,7 +26,8 @@ web mapping.
 - **Bronze** (`sources`) — raw City of Madison data landed as Parquet on Google
   Cloud Storage: ArcGIS parcels, streets, impervious surfaces, alder-district /
   area-plan / TOD overlays; the published tax roll; assessor MLS extracts; plus
-  backfill and legacy lakes-and-rivers reference data.
+  backfill and legacy lakes-and-rivers reference data; and census estimates,
+  counts and boundaries for Dane County.
 - **Staging** (`stg_*`, views) — cleans and conforms each source: renaming
   columns, fixing lot sizes, unioning historically broken lots, resolving
   changing tax-roll schemas, cleaning addresses, and spatially joining features
@@ -41,6 +42,11 @@ web mapping.
   - `fact_alder_districts` — one row per Common Council district per year,
     rolling up parcels, streets, and impervious surfaces.
   - `fact_area_plans` — the same rollups by neighborhood/area plan.
+  - `fact_tracts`, `fact_block_groups` — the same rollups by census area.
+
+Every overlay also carries American Community Survey metrics (`acs_*`): people,
+tenure, vehicles, commuting, poverty, education and rent burden, each with its
+margin of error. Check `acs_unreliable_metrics` before comparing small areas.
 
 ## How to use this site
 
@@ -138,7 +144,7 @@ cached for a year.
 |---|---|---|
 | `fact_sites` | ~10 MB (a map's metrics are ~3 MB of it) | Site metrics; `x_coord`/`y_coord` locate each site |
 | `fact_parcels` | ~10 MB (address search columns ~2 MB) | Address search, parcel lookups |
-| `fact_area_plans`, `fact_alder_districts` (every overlay) | <0.1 MB each | Area metrics and `geom_4326_geojson` |
+| `fact_area_plans`, `fact_alder_districts`, `fact_tracts`, `fact_block_groups` (every overlay) | small | Area metrics and `geom_4326_geojson` |
 
 Overlays built with `generate_fact_overlay` are exported automatically; any
 other model opts in with a post-hook calling `export_web_asset('<year column>')`.

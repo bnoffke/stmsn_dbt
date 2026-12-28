@@ -32,6 +32,10 @@ on-run-end:
 vars:
   madison_crs: 'EPSG:8193'
 
+  # ACS 5-year release shown on the overlays (2024 = 2020-2024). Set by hand:
+  # boundaries are published before the estimates, so max(year) would mismatch.
+  acs5_vintage: 2024
+
   # Rows per parquet row group for silver tables (see macros/ducklake_options.sql)
   lake_row_group_size: 8192
   # ...and for serving tables, which are read by point lookups. Smaller groups

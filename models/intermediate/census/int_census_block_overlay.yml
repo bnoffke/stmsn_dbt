@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_census_block_overlay
+    description: "The alder district and area plan each 2020 census block belongs to, by a point inside the block."
+    columns:
+      - name: block_geoid
+        description: "15-digit census ID of the block."
+      - name: overlay_type
+        description: "alder_districts or area_plans."
+      - name: overlay_name
+        description: "Name of the district or plan."

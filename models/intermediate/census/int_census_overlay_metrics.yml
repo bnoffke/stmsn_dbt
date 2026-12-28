@@ -1,0 +1,164 @@
+version: 2
+
+models:
+  - name: int_census_overlay_metrics
+    description: "ACS metrics for every overlay, one row per overlay_type and overlay_name, joined on by generate_fact_overlay. The metric list is in macros/census_metrics.sql."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [overlay_type, overlay_name]
+    columns:
+      - name: overlay_type
+        description: "alder_districts, area_plans, tracts or block_groups."
+      - name: overlay_name
+        description: "District or plan name, or the census geoid."
+      - name: acs_vintage
+        description: "{{ doc('acs_vintage') }}"
+      - name: acs_population
+        description: "{{ doc('acs_population') }}"
+      - name: acs_population_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_people_of_color
+        description: "{{ doc('acs_people_of_color') }}"
+      - name: acs_people_of_color_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_people_of_color_share
+        description: "{{ doc('acs_people_of_color_share') }}"
+      - name: acs_people_of_color_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_housing_units
+        description: "{{ doc('acs_housing_units') }}"
+      - name: acs_housing_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_vacant_units
+        description: "{{ doc('acs_vacant_units') }}"
+      - name: acs_vacant_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_vacant_units_share
+        description: "{{ doc('acs_vacant_units_share') }}"
+      - name: acs_vacant_units_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_households
+        description: "{{ doc('acs_households') }}"
+      - name: acs_households_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households
+        description: "{{ doc('acs_owner_households') }}"
+      - name: acs_owner_households_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_share
+        description: "{{ doc('acs_owner_households_share') }}"
+      - name: acs_owner_households_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_renter_households
+        description: "{{ doc('acs_renter_households') }}"
+      - name: acs_renter_households_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_share
+        description: "{{ doc('acs_renter_households_share') }}"
+      - name: acs_renter_households_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_zero_vehicle_households
+        description: "{{ doc('acs_zero_vehicle_households') }}"
+      - name: acs_zero_vehicle_households_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_zero_vehicle_households_share
+        description: "{{ doc('acs_zero_vehicle_households_share') }}"
+      - name: acs_zero_vehicle_households_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_workers
+        description: "{{ doc('acs_workers') }}"
+      - name: acs_workers_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_drove_alone
+        description: "{{ doc('acs_drove_alone') }}"
+      - name: acs_drove_alone_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_drove_alone_share
+        description: "{{ doc('acs_drove_alone_share') }}"
+      - name: acs_drove_alone_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_transit
+        description: "{{ doc('acs_transit') }}"
+      - name: acs_transit_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_transit_share
+        description: "{{ doc('acs_transit_share') }}"
+      - name: acs_transit_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_bicycled
+        description: "{{ doc('acs_bicycled') }}"
+      - name: acs_bicycled_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_bicycled_share
+        description: "{{ doc('acs_bicycled_share') }}"
+      - name: acs_bicycled_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_walked
+        description: "{{ doc('acs_walked') }}"
+      - name: acs_walked_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_walked_share
+        description: "{{ doc('acs_walked_share') }}"
+      - name: acs_walked_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_worked_from_home
+        description: "{{ doc('acs_worked_from_home') }}"
+      - name: acs_worked_from_home_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_worked_from_home_share
+        description: "{{ doc('acs_worked_from_home_share') }}"
+      - name: acs_worked_from_home_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_poverty_universe
+        description: "{{ doc('acs_poverty_universe') }}"
+      - name: acs_poverty_universe_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_below_poverty
+        description: "{{ doc('acs_below_poverty') }}"
+      - name: acs_below_poverty_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_below_poverty_share
+        description: "{{ doc('acs_below_poverty_share') }}"
+      - name: acs_below_poverty_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_adults_25_plus
+        description: "{{ doc('acs_adults_25_plus') }}"
+      - name: acs_adults_25_plus_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_bachelors_or_higher
+        description: "{{ doc('acs_bachelors_or_higher') }}"
+      - name: acs_bachelors_or_higher_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_bachelors_or_higher_share
+        description: "{{ doc('acs_bachelors_or_higher_share') }}"
+      - name: acs_bachelors_or_higher_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_renters_with_rent_burden_known
+        description: "{{ doc('acs_renters_with_rent_burden_known') }}"
+      - name: acs_renters_with_rent_burden_known_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_rent_burdened
+        description: "{{ doc('acs_rent_burdened') }}"
+      - name: acs_rent_burdened_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_rent_burdened_share
+        description: "{{ doc('acs_rent_burdened_share') }}"
+      - name: acs_rent_burdened_share_moe
+        description: "{{ doc('acs_share_moe') }}"
+      - name: acs_median_household_income
+        description: "{{ doc('acs_median_household_income') }}"
+      - name: acs_median_household_income_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_median_household_income_is_estimated
+        description: "{{ doc('acs_median_household_income_is_estimated') }}"
+      - name: acs_median_gross_rent
+        description: "{{ doc('acs_median_gross_rent') }}"
+      - name: acs_median_gross_rent_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_median_home_value
+        description: "{{ doc('acs_median_home_value') }}"
+      - name: acs_median_home_value_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_unreliable_metrics
+        description: "{{ doc('acs_unreliable_metrics') }}"

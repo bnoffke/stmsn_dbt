@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_census_blocks
+    description: "2020 census blocks for Dane County with their decennial counts, used to split block groups across districts and plans."
+    columns:
+      - name: block_geoid
+        description: "15-digit census ID of the block."
+        data_tests:
+          - not_null
+          - unique
+      - name: block_group_geoid
+        description: "{{ doc('block_group_geoid') }}"
+      - name: tract_geoid
+        description: "{{ doc('tract_geoid') }}"
+      - name: land_sqm
+        description: "Land area in square meters."
+      - name: population
+        description: "People on April 1, 2020."
+        data_tests:
+          - not_null
+      - name: housing_units
+        description: "Housing units."
+        data_tests:
+          - not_null
+      - name: households
+        description: "Occupied housing units."
+        data_tests:
+          - not_null
+      - name: owners
+        description: "Owner households."
+        data_tests:
+          - not_null
+      - name: renters
+        description: "Renter households."
+        data_tests:
+          - not_null
+      - name: geom
+        description: "{{ doc('geom') }}"

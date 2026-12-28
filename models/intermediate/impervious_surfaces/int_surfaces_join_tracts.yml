@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_surfaces_join_tracts
+    description: "Surfaces intersected with census tracts, one row per overlap."
+    columns:
+      - name: impervious_surface_id
+        description: "{{ doc('impervious_surface_id') }}"
+      - name: tract_geoid
+        description: "{{ doc('tract_geoid') }}"
+      - name: impervious_surface_year
+        description: "{{ doc('impervious_surface_year') }}"
+      - name: intersect_geom
+        description: "{{ doc('intersect_geom') }}"
+      - name: intersect_impervious_surface_area
+        description: "{{ doc('intersect_impervious_surface_area') }}"

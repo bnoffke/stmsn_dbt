@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_streets_join_block_groups
+    description: "Streets intersected with census block groups, one row per overlap."
+    columns:
+      - name: street_id
+        description: "{{ doc('street_id') }}"
+      - name: block_group_geoid
+        description: "{{ doc('block_group_geoid') }}"
+      - name: street_year
+        description: "{{ doc('street_year') }}"
+      - name: intersect_geom
+        description: "{{ doc('intersect_geom') }}"
+      - name: intersect_street_length
+        description: "{{ doc('intersect_street_length') }}"

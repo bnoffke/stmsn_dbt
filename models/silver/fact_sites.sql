@@ -26,6 +26,8 @@ agg_cte as (
         mode(ward) as ward,
         mode(alder_district_name) as alder_district_name,
         mode(area_plan_name) as area_plan_name,
+        mode(block_group_geoid) as block_group_geoid,
+        left(mode(block_group_geoid), 11) as tract_geoid,
         
         geom,
         geom_4326,
