@@ -49,6 +49,8 @@ select parcels.*,
                  'parcels.total_dwelling_units', 'parcels.current_improvement_value') }} as use_group,
     area_plans.area_plan_name,
     alder_districts.alder_district_name,
+    block_groups.block_group_geoid,
+    left(block_groups.block_group_geoid, 11) as tract_geoid,
     coalesce(
         parcels.property_class = 'Residential'
         and parcels.property_use = 'Vacant'
@@ -71,6 +73,10 @@ left outer join {{ ref('int_parcels_join_alder_districts') }} alder_districts
     on parcels.parcel_id = alder_districts.parcel_id
     and parcels.parcel_year = alder_districts.parcel_year
     and alder_districts.intersect_rank = 1
+left outer join {{ ref('int_parcels_join_block_groups') }} block_groups
+    on parcels.parcel_id = block_groups.parcel_id
+    and parcels.parcel_year = block_groups.parcel_year
+    and block_groups.intersect_rank = 1
 left outer join {{ ref('int_parcels_vacant_context') }} vacant_context
     on parcels.parcel_id = vacant_context.parcel_id
     and parcels.parcel_year = vacant_context.parcel_year

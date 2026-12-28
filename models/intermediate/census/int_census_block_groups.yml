@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_census_block_groups
+    description: "The census block groups that hold Madison sites, with the share of their population inside the city."
+    columns:
+      - name: block_group_geoid
+        description: "{{ doc('block_group_geoid') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: block_group_name
+        description: "{{ doc('block_group_name') }}"
+      - name: pct_population_in_city
+        description: "{{ doc('pct_population_in_city') }}"
+      - name: geom
+        description: "{{ doc('geom') }}"

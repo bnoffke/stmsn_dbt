@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_census_tracts
+    description: "The census tracts that hold Madison sites, with the share of their population inside the city."
+    columns:
+      - name: tract_geoid
+        description: "{{ doc('tract_geoid') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: tract_name
+        description: "{{ doc('tract_name') }}"
+      - name: pct_population_in_city
+        description: "{{ doc('pct_population_in_city') }}"
+      - name: geom
+        description: "{{ doc('geom') }}"

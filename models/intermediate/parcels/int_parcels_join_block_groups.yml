@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_parcels_join_block_groups
+    description: "Parcels intersected with census block groups, one row per overlap."
+    columns:
+      - name: parcel_id
+        description: "{{ doc('parcel_id') }}"
+      - name: block_group_geoid
+        description: "{{ doc('block_group_geoid') }}"
+      - name: parcel_year
+        description: "{{ doc('parcel_year') }}"
+      - name: intersect_area
+        description: "Area of the parcel inside the block group."
+      - name: intersect_rank
+        description: "1 for the block group covering most of the parcel."

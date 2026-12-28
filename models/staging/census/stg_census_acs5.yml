@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_census_acs5
+    description: "ACS 5-year estimates for Dane County block groups, tracts, the county and Madison: one row per area, release and variable."
+    columns:
+      - name: geography
+        description: "block_group, tract or area (county and city)."
+      - name: geoid
+        description: "Census ID of the area."
+      - name: area_name
+        description: "Census name of the area."
+      - name: acs_vintage
+        description: "Final year of the 5-year release."
+      - name: table_id
+        description: "ACS table, such as B25003."
+      - name: variable
+        description: "ACS variable, such as B25003_003."
+      - name: label
+        description: "Census label. Bracket codes in B25034 shift between releases, so match that table on label."
+      - name: estimate
+        description: "Estimate; null where the Census Bureau withheld it."
+      - name: moe
+        description: "Margin of error at 90% confidence; 0 where the value is controlled to an official count."

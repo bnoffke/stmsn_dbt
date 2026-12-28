@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_census_overlay_weights
+    description: "Share of each block group that falls in each district or plan, by what is being counted. Weights add up to less than 1 where a block group extends outside the overlay."
+    columns:
+      - name: overlay_type
+        description: "alder_districts or area_plans."
+      - name: overlay_name
+        description: "Name of the district or plan."
+      - name: block_group_geoid
+        description: "{{ doc('block_group_geoid') }}"
+      - name: weight_population
+        description: "Share of the block group's 2020 population."
+      - name: weight_housing_units
+        description: "Share of the block group's 2020 housing units."
+      - name: weight_households
+        description: "Share of the block group's 2020 households."
+      - name: weight_owners
+        description: "Share of the block group's 2020 owner households."
+      - name: weight_renters
+        description: "Share of the block group's 2020 renter households."

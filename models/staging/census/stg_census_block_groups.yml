@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_census_block_groups
+    description: "Census block group boundaries for all of Dane County, matching the acs5_vintage release."
+    columns:
+      - name: block_group_geoid
+        description: "{{ doc('block_group_geoid') }}"
+        data_tests:
+          - not_null
+          - unique
+      - name: block_group_name
+        description: "{{ doc('block_group_name') }}"
+      - name: land_sqm
+        description: "Land area in square meters."
+      - name: water_sqm
+        description: "Water area in square meters."
+      - name: geom
+        description: "{{ doc('geom') }}"

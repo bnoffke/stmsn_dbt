@@ -1,0 +1,205 @@
+version: 2
+
+# Census data for all of Dane County, one file per data vintage (not run date).
+# Options are explained in stmsn-ingest's docs/census.md. Loading needs
+# CENSUS_API_KEY, so these are tagged `census` only: never add monthly/yearly.
+
+sources:
+  - name: census
+    loader: stmsn-ingest.census
+    meta:
+      crs: 8193
+      area:
+        state: "55"
+        county: "025"
+        places: ["48000"]   # Madison city
+    tables:
+      - name: dane_acs5_block_group
+        description: "ACS 5-year estimates and margins of error by block group."
+        tags: ['census']
+        meta:
+          endpoint: "https://api.census.gov/data"
+          ingest:
+            dataset: acs5_block_group
+            jurisdiction: dane
+            kind: acs
+            survey: acs5
+            geography: block_group
+            vintages: [2014, 2019, 2024, 2025]
+            tables:
+              - B01001
+              - B01002
+              - B03002
+              - B08301
+              - B08303
+              - B11001
+              - B15003
+              - B19001
+              - B19013
+              - B19025
+              - B23025
+              - B25002
+              - B25003
+              - B25010
+              - B25024
+              - B25034
+              - B25044
+              - B25064
+              - B25070
+              - B25077
+              - B25091
+              - C17002
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/acs5_block_group/**/*.parquet"
+      - name: dane_acs5_tract
+        description: "ACS 5-year estimates and margins of error by census tract."
+        tags: ['census']
+        meta:
+          endpoint: "https://api.census.gov/data"
+          ingest:
+            dataset: acs5_tract
+            jurisdiction: dane
+            kind: acs
+            survey: acs5
+            geography: tract
+            vintages: [2014, 2019, 2024, 2025]
+            tables:
+              - B01001
+              - B01002
+              - B03002
+              - B08301
+              - B08303
+              - B11001
+              - B15003
+              - B19001
+              - B19013
+              - B19025
+              - B23025
+              - B25002
+              - B25003
+              - B25010
+              - B25024
+              - B25034
+              - B25044
+              - B25064
+              - B25070
+              - B25077
+              - B25091
+              - C17002
+              - B08201
+              - B17001
+              - B25106
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/acs5_tract/**/*.parquet"
+      - name: dane_acs5_area
+        description: "ACS 5-year estimates and margins of error for Dane County and the City of Madison."
+        tags: ['census']
+        meta:
+          endpoint: "https://api.census.gov/data"
+          ingest:
+            dataset: acs5_area
+            jurisdiction: dane
+            kind: acs
+            survey: acs5
+            geography: area
+            vintages: [2014, 2019, 2024, 2025]
+            tables:
+              - B01001
+              - B01002
+              - B03002
+              - B08301
+              - B08303
+              - B11001
+              - B15003
+              - B19001
+              - B19013
+              - B19025
+              - B23025
+              - B25002
+              - B25003
+              - B25010
+              - B25024
+              - B25034
+              - B25044
+              - B25064
+              - B25070
+              - B25077
+              - B25091
+              - C17002
+              - B08201
+              - B17001
+              - B25106
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/acs5_area/**/*.parquet"
+      - name: dane_decennial_blocks
+        description: "Decennial counts by census block; 2020 splits block groups across overlays."
+        tags: ['census']
+        meta:
+          endpoint: "https://api.census.gov/data"
+          ingest:
+            dataset: decennial_blocks
+            jurisdiction: dane
+            kind: decennial
+            geography: block
+            vintages: [2010, 2020]
+            variables:
+              population: P1_001
+              housing_units: H3_001
+              households: H3_002
+              owned_with_mortgage: H4_002
+              owned_free_and_clear: H4_003
+              renters: H4_004
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/decennial_blocks/**/*.parquet"
+      - name: dane_block_groups
+        description: "Block group boundaries."
+        tags: ['census']
+        meta:
+          endpoint: "https://www2.census.gov/geo"
+          ingest:
+            dataset: block_groups
+            jurisdiction: dane
+            kind: boundaries
+            geography: block_group
+            vintages: [2014, 2019, 2024, 2025]
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/block_groups/**/*.parquet"
+      - name: dane_tracts
+        description: "Census tract boundaries."
+        tags: ['census']
+        meta:
+          endpoint: "https://www2.census.gov/geo"
+          ingest:
+            dataset: tracts
+            jurisdiction: dane
+            kind: boundaries
+            geography: tract
+            vintages: [2014, 2019, 2024, 2025]
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/tracts/**/*.parquet"
+      - name: dane_places
+        description: "City and village boundaries."
+        tags: ['census']
+        meta:
+          endpoint: "https://www2.census.gov/geo"
+          ingest:
+            dataset: places
+            jurisdiction: dane
+            kind: boundaries
+            geography: place
+            vintages: [2014, 2019, 2024, 2025]
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/places/**/*.parquet"
+      - name: dane_blocks
+        description: "2020 census block boundaries."
+        tags: ['census']
+        meta:
+          endpoint: "https://www2.census.gov/geo"
+          ingest:
+            dataset: blocks
+            jurisdiction: dane
+            kind: boundaries
+            geography: block
+            vintages: [2020]
+        config:
+          external_location: "gs://stmsn-bronze/census/dane/blocks/**/*.parquet"
