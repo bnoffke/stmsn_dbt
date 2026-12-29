@@ -203,3 +203,26 @@ parent's). Sum `net_taxes` over `in_tax_roll` parcels for a year's levy: in 2026
 $945.98M over 82,161 parcels, versus $957.95M over every parcel. The roll's own total is
 $948.75M, and the gap is 189 roll parcels that have no `fact_parcels` row.
 {% enddocs %}
+
+{% docs housing_type %}
+The kind of building a home is in, from the `housing_type` macro: Single-family, Condo,
+2 units, 3-4 units, 5-9 units, 10-19 units, 20-49 units or 50+ units. The multi-unit bands
+match the Census Bureau's units-in-structure tables, except that the census counts a condo
+by the size of its building. Null when the parcel isn't housing, including homes above
+shops. For homes rather than parcels, sum `total_dwelling_units`.
+{% enddocs %}
+
+{% docs has_lottery_credit %}
+True when the bill includes Wisconsin's lottery and gaming credit, which only an owner can
+claim, on their primary residence. It is the best sign of owner occupancy available
+(`owner_occupied` is blank), and is worked out from the bill because the roll doesn't list
+it: see `int_tax_roll_lottery_credit`.
+
+True means owner-occupied. **False does not mean rented**: some owners never claim it. In
+2026 the claims come to about 82% of the owner households the ACS counts, and track its
+owner share closely by block group (correlation 0.92). In a building with several homes,
+one of them is the owner's. Null when the parcel isn't on the roll, or its school district
+has too few parcels to work it out. Rolls start in 2024.
+
+Use it for totals. Don't publish it as a statement about who lives at an address.
+{% enddocs %}

@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: int_tax_roll_lottery_credit
+    description: "Parcels that got the lottery and gaming credit, one row per tax roll bill in a school district with enough parcels to work it out."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [parcel_id, tax_year]
+    columns:
+      - name: parcel_id
+        description: '{{ doc("parcel_id") }}'
+      - name: tax_year
+        description: '{{ doc("tax_year") }}'
+      - name: flat_credits
+        description: "Credits left after the school levy credit: the first dollar credit, plus the lottery credit where claimed."
+      - name: has_lottery_credit
+        description: '{{ doc("has_lottery_credit") }}'

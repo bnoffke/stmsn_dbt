@@ -365,6 +365,16 @@ models:
           - accepted_values:
               arguments:
                 values: ['Single-family', 'Condo', '2-3 unit', 'Apartment', 'Commercial', 'Vacant & other', 'Exempt']
+      - name: housing_type
+        data_type: character varying
+        description: '{{ doc("housing_type") }}'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Single-family', 'Condo', '2 units', '3-4 units', '5-9 units', '10-19 units', '20-49 units', '50+ units']
+      - name: has_lottery_credit
+        data_type: boolean
+        description: '{{ doc("has_lottery_credit") }}'
       - name: area_plan_name
         data_type: character varying
         description: '{{ doc("area_plan_name") }}'

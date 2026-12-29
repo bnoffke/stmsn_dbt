@@ -49,6 +49,10 @@ vars:
   buildable_min_land_value: 50000
   platted_max_prev_land_value: 1000
 
+  # Dollars of flat credits above which a bill includes the lottery credit; the two
+  # groups sit near $100 and $300-400 (see int_tax_roll_lottery_credit).
+  lottery_credit_min_flat_credits: 200
+
   # int_parcels_vacant_context: tuned by eye against the 2026 roll.
   vacant_context_radius_ft: 500
   vacant_context_min_built: 5
