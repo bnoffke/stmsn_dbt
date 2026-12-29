@@ -1,0 +1,15 @@
+version: 2
+
+macros:
+  - name: housing_type
+    description: >
+      Splits homes by building size: Single-family, Condo, 2 units, 3-4 units,
+      5-9 units, 10-19 units, 20-49 units or 50+ units. Null when the parcel
+      isn't housing. Used for `fact_parcels.housing_type`.
+    arguments:
+      - name: use_group
+        type: string
+        description: SQL expression for the use group (see the `use_group` macro).
+      - name: dwelling_units
+        type: string
+        description: SQL expression for the parcel's dwelling unit count.

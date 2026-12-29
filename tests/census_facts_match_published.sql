@@ -1,21 +1,38 @@
-{#- Tracts and block groups must carry the published ACS values unchanged. -#}
+{#- Tracts and block groups must carry the published ACS values unchanged, and
+    the tenure breakdowns must add up to all owners and all renters. -#}
+
+{%- set checks = {
+    'acs_population': 'B01001_001',
+    'acs_renter_households': 'B25003_003',
+    'acs_renter_households_2_units': 'B25032_016',
+    'acs_owner_households_2_units': 'B25032_005',
+    'acs_renter_households_black': 'B25003B_003',
+    'acs_owner_households_hispanic': 'B25003I_002',
+} %}
+{%- set ages = ['under_35', '35_64', '65_plus'] %}
 
 with facts as (
-    select 'block_group' as geography, block_group_geoid as geoid, year_number,
-        acs_population, acs_population_moe, acs_renter_households, acs_renter_households_moe
-    from {{ ref('fact_block_groups') }}
-    union all
-    select 'tract', tract_geoid, year_number,
-        acs_population, acs_population_moe, acs_renter_households, acs_renter_households_moe
-    from {{ ref('fact_tracts') }}
+    {%- for geography, geoid, model in [
+        ('block_group', 'block_group_geoid', 'fact_block_groups'), ('tract', 'tract_geoid', 'fact_tracts')
+    ] %}
+    select
+        '{{ geography }}' as geography, {{ geoid }} as geoid, year_number,
+        acs_owner_households,
+        {% for t in ['owner', 'renter'] -%}
+        {% for a in ages %}acs_{{ t }}_households_{{ a }}{{ ' + ' if not loop.last }}{% endfor %} as {{ t }}_ages,
+        {% endfor -%}
+        {% for c in checks %}{{ c }}, {{ c }}_moe{{ ', ' if not loop.last }}{% endfor %}
+    from {{ ref(model) }}
+    {{ 'union all' if not loop.last }}
+    {%- endfor %}
 ),
 
 published as (
     select geography, geoid,
-        max(estimate) filter (variable = 'B01001_001') as population,
-        max(moe) filter (variable = 'B01001_001') as population_moe,
-        max(estimate) filter (variable = 'B25003_003') as renters,
-        max(moe) filter (variable = 'B25003_003') as renters_moe
+        {%- for c, v in checks.items() %}
+        max(estimate) filter (variable = '{{ v }}') as {{ c }}_published,
+        max(moe) filter (variable = '{{ v }}') as {{ c }}_moe_published{{ ',' if not loop.last }}
+        {%- endfor %}
     from {{ ref('stg_census_acs5') }}
     where acs_vintage = {{ var('acs5_vintage') }}
     group by geography, geoid
@@ -24,7 +41,9 @@ published as (
 select facts.*
 from facts
 left join published using (geography, geoid)
-where facts.acs_population is distinct from published.population
-    or facts.acs_renter_households is distinct from published.renters
-    or abs(facts.acs_population_moe - published.population_moe) > 0.001
-    or abs(facts.acs_renter_households_moe - published.renters_moe) > 0.001
+where owner_ages is distinct from acs_owner_households
+    or renter_ages is distinct from acs_renter_households
+    {%- for c in checks %}
+    or {{ c }} is distinct from {{ c }}_published
+    or abs({{ c }}_moe - {{ c }}_moe_published) > 0.001
+    {%- endfor %}

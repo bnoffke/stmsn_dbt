@@ -40,8 +40,14 @@ sources:
               - B23025
               - B25002
               - B25003
+              - B25003B
+              - B25003D
+              - B25003H
+              - B25003I
+              - B25007
               - B25010
               - B25024
+              - B25032
               - B25034
               - B25044
               - B25064
@@ -77,8 +83,14 @@ sources:
               - B23025
               - B25002
               - B25003
+              - B25003B
+              - B25003D
+              - B25003H
+              - B25003I
+              - B25007
               - B25010
               - B25024
+              - B25032
               - B25034
               - B25044
               - B25064
@@ -89,6 +101,7 @@ sources:
               - B08201
               - B17001
               - B25106
+              - B25119
         config:
           external_location: "gs://stmsn-bronze/census/dane/acs5_tract/**/*.parquet"
       - name: dane_acs5_area
@@ -117,8 +130,14 @@ sources:
               - B23025
               - B25002
               - B25003
+              - B25003B
+              - B25003D
+              - B25003H
+              - B25003I
+              - B25007
               - B25010
               - B25024
+              - B25032
               - B25034
               - B25044
               - B25064
@@ -129,6 +148,7 @@ sources:
               - B08201
               - B17001
               - B25106
+              - B25119
         config:
           external_location: "gs://stmsn-bronze/census/dane/acs5_area/**/*.parquet"
       - name: dane_decennial_blocks

@@ -105,10 +105,24 @@ published_medians as (
         max(estimate) filter (variable = 'B25064_001') as gross_rent,
         max(moe) filter (variable = 'B25064_001') as gross_rent_moe,
         max(estimate) filter (variable = 'B25077_001') as home_value,
-        max(moe) filter (variable = 'B25077_001') as home_value_moe
+        max(moe) filter (variable = 'B25077_001') as home_value_moe,
+        max(estimate) filter (variable = 'B25119_002') as owner_income,
+        max(moe) filter (variable = 'B25119_002') as owner_income_moe,
+        max(estimate) filter (variable = 'B25119_003') as renter_income,
+        max(moe) filter (variable = 'B25119_003') as renter_income_moe
     from acs
-    where variable in ('B19013_001', 'B25064_001', 'B25077_001')
+    where variable in ('B19013_001', 'B25064_001', 'B25077_001', 'B25119_002', 'B25119_003')
     group by all
+),
+
+city_medians as (
+    select
+        max(estimate) filter (variable = 'B25119_002') as owner_income,
+        max(estimate) filter (variable = 'B25119_003') as renter_income
+    from {{ ref('stg_census_acs5') }}
+    where geography = 'area'
+        and geoid = '5548000'
+        and acs_vintage = {{ var('acs5_vintage') }}
 ),
 
 -- Medians do not add up, so districts and plans get one estimated from the
@@ -187,8 +201,15 @@ select
     published_medians.gross_rent_moe as acs_median_gross_rent_moe,
     published_medians.home_value as acs_median_home_value,
     published_medians.home_value_moe as acs_median_home_value_moe,
+    published_medians.owner_income as acs_median_owner_income,
+    published_medians.owner_income_moe as acs_median_owner_income_moe,
+    published_medians.renter_income as acs_median_renter_income,
+    published_medians.renter_income_moe as acs_median_renter_income_moe,
+    city_medians.owner_income as acs_median_owner_income_city,
+    city_medians.renter_income as acs_median_renter_income_city,
     coalesce(wide.acs_unreliable_metrics, []) as acs_unreliable_metrics
 from wide
+cross join city_medians
 left join published_medians
     on wide.overlay_type = published_medians.geography || 's'
     and wide.overlay_name = published_medians.geoid
