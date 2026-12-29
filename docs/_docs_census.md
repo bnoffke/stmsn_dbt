@@ -153,6 +153,118 @@ Renter households paying 30% or more of income in gross rent. ACS 5-year estimat
 `acs_rent_burdened` divided by `acs_renters_with_rent_burden_known`, from 0 to 1.
 {% enddocs %}
 
+{% docs acs_owner_households_1_unit %}
+Households that own their home, in houses and townhouses. ACS 5-year estimate; see `acs_owner_households_1_unit_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_2_units %}
+Households that own their home, in 2-unit buildings. ACS 5-year estimate; see `acs_owner_households_2_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_3_4_units %}
+Households that own their home, in 3- and 4-unit buildings. ACS 5-year estimate; see `acs_owner_households_3_4_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_5_9_units %}
+Households that own their home, in buildings of 5 to 9 units. ACS 5-year estimate; see `acs_owner_households_5_9_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_10_19_units %}
+Households that own their home, in buildings of 10 to 19 units. ACS 5-year estimate; see `acs_owner_households_10_19_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_20_49_units %}
+Households that own their home, in buildings of 20 to 49 units. ACS 5-year estimate; see `acs_owner_households_20_49_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_50_plus_units %}
+Households that own their home, in buildings of 50 or more units. ACS 5-year estimate; see `acs_owner_households_50_plus_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_under_35 %}
+Households that own their home, with a householder under 35. ACS 5-year estimate; see `acs_owner_households_under_35_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_35_64 %}
+Households that own their home, with a householder aged 35 to 64. ACS 5-year estimate; see `acs_owner_households_35_64_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_65_plus %}
+Households that own their home, with a householder aged 65 or over. ACS 5-year estimate; see `acs_owner_households_65_plus_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_black %}
+Households that own their home, with a Black householder. ACS 5-year estimate; see `acs_owner_households_black_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_asian %}
+Households that own their home, with an Asian householder. ACS 5-year estimate; see `acs_owner_households_asian_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_white_nh %}
+Households that own their home, with a White, non-Hispanic householder. ACS 5-year estimate; see `acs_owner_households_white_nh_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_owner_households_hispanic %}
+Households that own their home, with a Hispanic householder, of any race. ACS 5-year estimate; see `acs_owner_households_hispanic_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_1_unit %}
+Households that rent their home, in houses and townhouses. ACS 5-year estimate; see `acs_renter_households_1_unit_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_2_units %}
+Households that rent their home, in 2-unit buildings. ACS 5-year estimate; see `acs_renter_households_2_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_3_4_units %}
+Households that rent their home, in 3- and 4-unit buildings. ACS 5-year estimate; see `acs_renter_households_3_4_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_5_9_units %}
+Households that rent their home, in buildings of 5 to 9 units. ACS 5-year estimate; see `acs_renter_households_5_9_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_10_19_units %}
+Households that rent their home, in buildings of 10 to 19 units. ACS 5-year estimate; see `acs_renter_households_10_19_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_20_49_units %}
+Households that rent their home, in buildings of 20 to 49 units. ACS 5-year estimate; see `acs_renter_households_20_49_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_50_plus_units %}
+Households that rent their home, in buildings of 50 or more units. ACS 5-year estimate; see `acs_renter_households_50_plus_units_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_under_35 %}
+Households that rent their home, with a householder under 35. ACS 5-year estimate; see `acs_renter_households_under_35_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_35_64 %}
+Households that rent their home, with a householder aged 35 to 64. ACS 5-year estimate; see `acs_renter_households_35_64_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_65_plus %}
+Households that rent their home, with a householder aged 65 or over. ACS 5-year estimate; see `acs_renter_households_65_plus_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_black %}
+Households that rent their home, with a Black householder. ACS 5-year estimate; see `acs_renter_households_black_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_asian %}
+Households that rent their home, with an Asian householder. ACS 5-year estimate; see `acs_renter_households_asian_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_white_nh %}
+Households that rent their home, with a White, non-Hispanic householder. ACS 5-year estimate; see `acs_renter_households_white_nh_moe` for its margin.
+{% enddocs %}
+
+{% docs acs_renter_households_hispanic %}
+Households that rent their home, with a Hispanic householder, of any race. ACS 5-year estimate; see `acs_renter_households_hispanic_moe` for its margin.
+{% enddocs %}
+
 {% docs acs_moe %}
 Margin of error of the matching estimate at 90% confidence. Covers sampling error only, not the error from splitting block groups across districts or plans.
 {% enddocs %}
@@ -175,6 +287,22 @@ Median monthly rent plus utilities, as published. Null for districts and plans: 
 
 {% docs acs_median_home_value %}
 Median value of owner-occupied homes as reported by owners, as published. Null for districts and plans.
+{% enddocs %}
+
+{% docs acs_median_owner_income %}
+Median income of households that own their home, as published for tracts. Null on other overlays: the Census Bureau does not publish it for block groups, and medians cannot be added up.
+{% enddocs %}
+
+{% docs acs_median_renter_income %}
+Median income of households that rent, as published for tracts. Null on other overlays: the Census Bureau does not publish it for block groups, and medians cannot be added up.
+{% enddocs %}
+
+{% docs acs_median_owner_income_city %}
+Citywide median income of households that own their home, repeated on every row for comparison.
+{% enddocs %}
+
+{% docs acs_median_renter_income_city %}
+Citywide median income of households that rent, repeated on every row for comparison.
 {% enddocs %}
 
 {% docs acs_unreliable_metrics %}

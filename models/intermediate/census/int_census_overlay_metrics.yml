@@ -146,6 +146,118 @@ models:
         description: "{{ doc('acs_rent_burdened_share') }}"
       - name: acs_rent_burdened_share_moe
         description: "{{ doc('acs_share_moe') }}"
+      - name: acs_owner_households_1_unit
+        description: "{{ doc('acs_owner_households_1_unit') }}"
+      - name: acs_owner_households_1_unit_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_2_units
+        description: "{{ doc('acs_owner_households_2_units') }}"
+      - name: acs_owner_households_2_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_3_4_units
+        description: "{{ doc('acs_owner_households_3_4_units') }}"
+      - name: acs_owner_households_3_4_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_5_9_units
+        description: "{{ doc('acs_owner_households_5_9_units') }}"
+      - name: acs_owner_households_5_9_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_10_19_units
+        description: "{{ doc('acs_owner_households_10_19_units') }}"
+      - name: acs_owner_households_10_19_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_20_49_units
+        description: "{{ doc('acs_owner_households_20_49_units') }}"
+      - name: acs_owner_households_20_49_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_50_plus_units
+        description: "{{ doc('acs_owner_households_50_plus_units') }}"
+      - name: acs_owner_households_50_plus_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_under_35
+        description: "{{ doc('acs_owner_households_under_35') }}"
+      - name: acs_owner_households_under_35_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_35_64
+        description: "{{ doc('acs_owner_households_35_64') }}"
+      - name: acs_owner_households_35_64_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_65_plus
+        description: "{{ doc('acs_owner_households_65_plus') }}"
+      - name: acs_owner_households_65_plus_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_black
+        description: "{{ doc('acs_owner_households_black') }}"
+      - name: acs_owner_households_black_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_asian
+        description: "{{ doc('acs_owner_households_asian') }}"
+      - name: acs_owner_households_asian_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_white_nh
+        description: "{{ doc('acs_owner_households_white_nh') }}"
+      - name: acs_owner_households_white_nh_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_owner_households_hispanic
+        description: "{{ doc('acs_owner_households_hispanic') }}"
+      - name: acs_owner_households_hispanic_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_1_unit
+        description: "{{ doc('acs_renter_households_1_unit') }}"
+      - name: acs_renter_households_1_unit_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_2_units
+        description: "{{ doc('acs_renter_households_2_units') }}"
+      - name: acs_renter_households_2_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_3_4_units
+        description: "{{ doc('acs_renter_households_3_4_units') }}"
+      - name: acs_renter_households_3_4_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_5_9_units
+        description: "{{ doc('acs_renter_households_5_9_units') }}"
+      - name: acs_renter_households_5_9_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_10_19_units
+        description: "{{ doc('acs_renter_households_10_19_units') }}"
+      - name: acs_renter_households_10_19_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_20_49_units
+        description: "{{ doc('acs_renter_households_20_49_units') }}"
+      - name: acs_renter_households_20_49_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_50_plus_units
+        description: "{{ doc('acs_renter_households_50_plus_units') }}"
+      - name: acs_renter_households_50_plus_units_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_under_35
+        description: "{{ doc('acs_renter_households_under_35') }}"
+      - name: acs_renter_households_under_35_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_35_64
+        description: "{{ doc('acs_renter_households_35_64') }}"
+      - name: acs_renter_households_35_64_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_65_plus
+        description: "{{ doc('acs_renter_households_65_plus') }}"
+      - name: acs_renter_households_65_plus_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_black
+        description: "{{ doc('acs_renter_households_black') }}"
+      - name: acs_renter_households_black_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_asian
+        description: "{{ doc('acs_renter_households_asian') }}"
+      - name: acs_renter_households_asian_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_white_nh
+        description: "{{ doc('acs_renter_households_white_nh') }}"
+      - name: acs_renter_households_white_nh_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_renter_households_hispanic
+        description: "{{ doc('acs_renter_households_hispanic') }}"
+      - name: acs_renter_households_hispanic_moe
+        description: "{{ doc('acs_moe') }}"
       - name: acs_median_household_income
         description: "{{ doc('acs_median_household_income') }}"
       - name: acs_median_household_income_moe
@@ -160,5 +272,17 @@ models:
         description: "{{ doc('acs_median_home_value') }}"
       - name: acs_median_home_value_moe
         description: "{{ doc('acs_moe') }}"
+      - name: acs_median_owner_income
+        description: "{{ doc('acs_median_owner_income') }}"
+      - name: acs_median_owner_income_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_median_renter_income
+        description: "{{ doc('acs_median_renter_income') }}"
+      - name: acs_median_renter_income_moe
+        description: "{{ doc('acs_moe') }}"
+      - name: acs_median_owner_income_city
+        description: "{{ doc('acs_median_owner_income_city') }}"
+      - name: acs_median_renter_income_city
+        description: "{{ doc('acs_median_renter_income_city') }}"
       - name: acs_unreliable_metrics
         description: "{{ doc('acs_unreliable_metrics') }}"
